@@ -1,36 +1,3206 @@
-<!doctype html>
-<html lang="ru">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Абсурдотека — генератор необычных действий на день и неделю</title>
-    <meta
-      name="description"
-      content="Библиотека из 2 500+ творческих, нелогичных и смелых действий на день и на неделю с мгновенным рандомным рероллом и трекером прогресса."
-    />
-    <meta name="theme-color" content="#F4F4F2" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="Абсурдотека" />
-    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
-    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-    <meta property="og:title" content="Абсурдотека — генератор необычных действий на день и неделю" />
-    <meta
-      property="og:description"
-      content="Рандомные нелогичные задачи на день и необычные вызовы на неделю. Более 2 500 творческих сценариев с мгновенным рероллом."
-    />
-    <meta property="og:type" content="website" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap"
-      rel="stylesheet"
-    />
-  </head>
-  <body class="bg-[#F4F4F2] text-[#141413] antialiased selection:bg-[#1D4ED8] selection:text-white">
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Daily Hub" />
+  <meta name="theme-color" content="#000000" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%231C1C1E'/%3E%3Ccircle cx='90' cy='90' r='54' fill='none' stroke='%230A84FF' stroke-width='12'/%3E%3Cpath d='M68 92l15 15 31-33' fill='none' stroke='%2330D158' stroke-width='12' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <title>Личный хаб — Ежедневная система</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif']
+          },
+          colors: {
+            ios: {
+              bg: '#000000',
+              card: '#1C1C1E',
+              elevated: '#2C2C2E',
+              border: '#38383A',
+              blue: '#0A84FF',
+              green: '#30D158',
+              orange: '#FF9F0A',
+              red: '#FF453A',
+              purple: '#BF5AF2',
+              subtext: '#8E8E93'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #000000;
+      color: #FFFFFF;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      min-height: 100dvh;
+    }
+    .safe-top {
+      padding-top: max(14px, env(safe-area-inset-top));
+    }
+    .safe-bottom {
+      padding-bottom: max(10px, env(safe-area-inset-bottom));
+    }
+    .bottom-nav-fixed {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 9999;
+      pointer-events: auto;
+      background-color: rgba(28, 28, 30, 0.94);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid #38383A;
+    }
+    .progress-ring-circle {
+      transition: stroke-dashoffset 0.35s linear;
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+    .breath-orb {
+      transition: transform 1.6s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 1.6s ease, background-color 0.6s ease;
+    }
+    button {
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    input[type="time"]::-webkit-calendar-picker-indicator,
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(1);
+    }
+    @keyframes alarmPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+    }
+    .alarm-card-pulse {
+      animation: alarmPulse 1.4s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="bg-ios-bg text-white antialiased selection:bg-ios-blue selection:text-white">
+
+  <!-- Уведомление-баннер iOS в верхней части экрана -->
+  <div id="iosToastBanner" class="fixed top-3 left-1/2 -translate-x-1/2 z-[10000] w-[92%] max-w-md hidden">
+    <div class="bg-[#2C2C2E]/95 border border-[#38383A] rounded-2xl p-3.5 shadow-2xl flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div id="toastIcon" class="w-9 h-9 rounded-xl bg-ios-blue/20 text-ios-blue flex items-center justify-center shrink-0 font-bold text-sm">!</div>
+        <div class="min-w-0">
+          <div id="toastTitle" class="text-xs font-semibold text-ios-subtext uppercase tracking-wider">Уведомление</div>
+          <div id="toastMessage" class="text-sm font-medium text-white truncate">Сообщение</div>
+        </div>
+      </div>
+      <button type="button" onclick="window.appActions.hideToast()" class="px-2.5 py-1.5 rounded-xl bg-[#38383A] text-xs font-semibold text-white shrink-0">Ок</button>
+    </div>
+  </div>
+
+  <!-- Крупный оверлей сработавшей напоминалки (будильник iOS) -->
+  <div id="reminderAlarmModal" class="fixed inset-0 z-[10001] bg-black/85 backdrop-blur-xl hidden items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-ios-card border border-ios-blue/60 rounded-[28px] p-6 shadow-2xl alarm-card-pulse text-center">
+      <div class="w-16 h-16 rounded-full bg-ios-blue/20 text-ios-blue flex items-center justify-center mx-auto mb-4 text-3xl">🔔</div>
+      <p id="alarmModalSub" class="text-xs font-bold uppercase tracking-wider text-ios-blue mb-1">Напоминание</p>
+      <h2 id="alarmModalTitle" class="text-xl font-extrabold text-white leading-snug mb-6">Текст напоминания</h2>
+      <div class="space-y-2.5">
+        <button type="button" onclick="window.appActions.dismissAlarmModal()" class="w-full py-3.5 rounded-2xl bg-ios-green text-black font-extrabold text-sm">
+          Принято ✓
+        </button>
+        <button type="button" onclick="window.appActions.snoozeAlarmModal()" class="w-full py-3 rounded-2xl bg-ios-elevated text-white font-semibold text-xs">
+          Повторить через 5 минут
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Основной контейнер мобильного приложения -->
+  <div id="appShell" class="max-w-md mx-auto min-h-dvh pb-28 px-4 safe-top">
+
+    <!-- ==================== 1. ВКЛАДКА: РУТИНЫ ==================== -->
+    <section id="tab-routines" class="tab-view block">
+      <header class="mb-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-ios-subtext">Ежедневная практика</p>
+            <h1 class="text-2xl font-bold tracking-tight mt-0.5">Рутины</h1>
+          </div>
+          <div id="wakeLockBadge" class="px-2.5 py-1 rounded-full bg-ios-card border border-ios-border text-[11px] font-medium text-ios-subtext flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-ios-green inline-block"></span>
+            <span>Экран активен</span>
+          </div>
+        </div>
+
+        <!-- Сегментированный переключатель под-рутин -->
+        <div class="grid grid-cols-2 gap-1 bg-ios-card p-1 rounded-2xl border border-ios-border mt-4">
+          <button type="button" id="subRoutineBtn-face" onclick="window.appActions.selectRoutineCategory('face')" class="py-2 px-3 rounded-xl text-xs font-semibold transition-all bg-ios-elevated text-white shadow">
+            Лицо и отёки
+          </button>
+          <button type="button" id="subRoutineBtn-posture" onclick="window.appActions.selectRoutineCategory('posture')" class="py-2 px-3 rounded-xl text-xs font-semibold transition-all text-ios-subtext">
+            Осанка
+          </button>
+        </div>
+      </header>
+
+      <!-- Режим списка упражнений (Home View) -->
+      <div id="routineHomeView">
+        <!-- Карточка сводки -->
+        <div class="bg-ios-card border border-ios-border rounded-3xl p-4 mb-4">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h2 id="routineCategoryTitle" class="text-base font-bold text-white">Лицо и отёки</h2>
+              <p id="routineCategorySubtitle" class="text-xs text-ios-subtext mt-0.5">Лимфодренаж и снятие мышечных зажимов</p>
+            </div>
+            <div class="text-right">
+              <span id="routineTotalTime" class="text-lg font-extrabold text-ios-blue">13:00</span>
+              <p id="routineMediaCount" class="text-[11px] text-ios-green font-medium">8 / 8 медиа готово</p>
+            </div>
+          </div>
+
+          <button type="button" onclick="window.appActions.startRoutine()" class="w-full py-3.5 rounded-2xl bg-ios-blue hover:bg-blue-500 active:scale-[0.99] text-white font-semibold text-sm flex items-center justify-center gap-2 transition-all shadow-lg shadow-blue-500/20">
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            <span>Старт тренировки</span>
+          </button>
+        </div>
+
+        <!-- Подсказка про загрузку своих GIF/видео -->
+        <div class="flex items-center justify-between px-1 mb-2">
+          <span class="text-xs font-semibold text-ios-subtext uppercase tracking-wider">Упражнения (8)</span>
+          <span class="text-[11px] text-ios-subtext">Нажмите, чтобы загрузить своё видео</span>
+        </div>
+
+        <!-- Список упражнений -->
+        <div id="routineExerciseList" class="space-y-2.5"></div>
+        <input type="file" id="routineFileInput" accept="video/*,image/gif,image/*" class="hidden" onchange="window.appActions.handleRoutineFileUpload(event)" />
+      </div>
+
+      <!-- Активный экран тренировки -->
+      <div id="routineWorkoutView" class="hidden">
+        <div class="bg-ios-card border border-ios-border rounded-3xl p-4">
+          <!-- Верхняя панель шага -->
+          <div class="flex items-center justify-between mb-3">
+            <button type="button" onclick="window.appActions.exitRoutine()" class="px-3 py-1.5 rounded-xl bg-ios-elevated text-xs font-semibold text-ios-subtext hover:text-white">
+              ← Выйти
+            </button>
+            <span id="workoutStepIndicator" class="text-xs font-bold text-white">Шаг 1 из 8</span>
+            <button type="button" id="workoutSoundToggleBtn" onclick="window.appActions.toggleRoutineSound()" class="px-3 py-1.5 rounded-xl bg-ios-elevated text-xs font-semibold text-ios-blue">
+              Звук: Вкл
+            </button>
+          </div>
+
+          <!-- 8-сегментный прогресс-бар -->
+          <div id="workoutSegments" class="grid grid-cols-8 gap-1.5 mb-4"></div>
+
+          <!-- 16:9 Медиа-плеер (видео / GIF / SVG) -->
+          <div class="relative w-full aspect-video rounded-2xl overflow-hidden bg-black border border-ios-border mb-4 flex items-center justify-center">
+            <div id="workoutMediaContainer" class="w-full h-full flex items-center justify-center"></div>
+          </div>
+
+          <!-- Круговой таймер + название -->
+          <div class="flex items-center gap-4 mb-4">
+            <div class="relative w-20 h-20 shrink-0 flex items-center justify-center">
+              <svg class="w-20 h-20" viewBox="0 0 80 80">
+                <circle cx="40" cy="40" r="34" stroke="#2C2C2E" stroke-width="6" fill="none"></circle>
+                <circle id="workoutTimerRing" class="progress-ring-circle" cx="40" cy="40" r="34" stroke="#0A84FF" stroke-width="6" stroke-linecap="round" fill="none" stroke-dasharray="213.6" stroke-dashoffset="0"></circle>
+              </svg>
+              <span id="workoutTimerText" class="absolute text-base font-extrabold tracking-tight">02:00</span>
+            </div>
+            <div class="min-w-0 flex-1">
+              <h3 id="workoutExTitle" class="text-base font-bold text-white leading-snug">Название упражнения</h3>
+              <p id="workoutExDesc" class="text-xs text-ios-subtext mt-1 leading-relaxed">Описание техники</p>
+            </div>
+          </div>
+
+          <!-- Превью следующего упражнения -->
+          <div class="bg-ios-elevated/70 border border-ios-border rounded-2xl px-3.5 py-2.5 mb-4 flex items-center justify-between">
+            <span class="text-[11px] font-semibold uppercase text-ios-subtext">Далее:</span>
+            <span id="workoutNextPreview" class="text-xs font-medium text-white truncate ml-2">Следующее упражнение</span>
+          </div>
+
+          <!-- Кнопки управления -->
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" onclick="window.appActions.prevRoutineStep()" class="py-3 rounded-2xl bg-ios-elevated text-xs font-semibold text-white active:scale-95 transition">
+              ← Назад
+            </button>
+            <button type="button" id="workoutPauseBtn" onclick="window.appActions.toggleRoutinePause()" class="py-3 rounded-2xl bg-ios-blue text-xs font-bold text-white active:scale-95 transition">
+              Пауза
+            </button>
+            <button type="button" onclick="window.appActions.nextRoutineStep()" class="py-3 rounded-2xl bg-ios-elevated text-xs font-semibold text-white active:scale-95 transition">
+              Дальше →
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Экран завершения рутины -->
+      <div id="routineCompleteView" class="hidden">
+        <div class="bg-ios-card border border-ios-border rounded-3xl p-6 text-center">
+          <div class="w-16 h-16 rounded-full bg-ios-green/20 text-ios-green flex items-center justify-center mx-auto mb-4 text-3xl font-bold">✓</div>
+          <h2 class="text-xl font-bold text-white">Рутина завершена!</h2>
+          <p id="routineCompleteSummary" class="text-xs text-ios-subtext mt-1.5 mb-6">Отличная работа. Все 8 упражнений выполнены.</p>
+          <div class="space-y-2.5">
+            <button type="button" onclick="window.appActions.startRoutine()" class="w-full py-3.5 rounded-2xl bg-ios-blue text-white text-sm font-semibold">
+              Пройти заново
+            </button>
+            <button type="button" onclick="window.appActions.exitRoutine()" class="w-full py-3.5 rounded-2xl bg-ios-elevated text-white text-sm font-semibold">
+              На главный экран
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. ВКЛАДКА: ВИМ ХОФ ==================== -->
+    <section id="tab-wimhof" class="tab-view hidden">
+      <header class="mb-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-ios-subtext">Дыхательная практика</p>
+            <h1 class="text-2xl font-bold tracking-tight mt-0.5">Метод Вима Хофа</h1>
+          </div>
+          <button type="button" onclick="window.appActions.testWimHofAudio()" class="px-3 py-2 rounded-2xl bg-ios-blue/20 border border-ios-blue/40 text-ios-blue text-xs font-semibold active:scale-95 transition">
+            🔊 Тест звука
+          </button>
+        </div>
+
+        <!-- Выбор раунда -->
+        <div class="grid grid-cols-3 gap-1.5 bg-ios-card p-1 rounded-2xl border border-ios-border mt-4">
+          <button type="button" id="whRoundBtn-0" onclick="window.appActions.selectWimHofRound(0)" class="py-2 px-2 rounded-xl text-[11px] font-semibold bg-ios-elevated text-white">
+            Раунд 1 · 30
+          </button>
+          <button type="button" id="whRoundBtn-1" onclick="window.appActions.selectWimHofRound(1)" class="py-2 px-2 rounded-xl text-[11px] font-semibold text-ios-subtext">
+            Раунд 2 · 35
+          </button>
+          <button type="button" id="whRoundBtn-2" onclick="window.appActions.selectWimHofRound(2)" class="py-2 px-2 rounded-xl text-[11px] font-semibold text-ios-subtext">
+            Раунд 3 · 40
+          </button>
+        </div>
+      </header>
+
+      <!-- Панель настроек звука и своего видео -->
+      <div class="bg-ios-card border border-ios-border rounded-3xl p-3.5 mb-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold text-white">Голосовой гид (RU)</span>
+          </div>
+          <button type="button" id="whVoiceToggle" onclick="window.appActions.toggleWimHofOption('voice')" class="px-3 py-1 rounded-full bg-ios-green/20 text-ios-green text-xs font-bold">
+            Вкл
+          </button>
+        </div>
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold text-white">Фоновый дрон 432 Гц</span>
+          </div>
+          <button type="button" id="whDroneToggle" onclick="window.appActions.toggleWimHofOption('drone')" class="px-3 py-1 rounded-full bg-ios-elevated text-ios-subtext text-xs font-bold">
+            Выкл
+          </button>
+        </div>
+        <div class="pt-1 border-t border-ios-border flex items-center justify-between">
+          <span class="text-xs text-ios-subtext">Своё видео для практики</span>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="document.getElementById('whCustomVideoInput').click()" class="px-3 py-1.5 rounded-xl bg-ios-elevated text-xs font-semibold text-white">
+              Загрузить своё видео
+            </button>
+            <button type="button" id="whClearVideoBtn" onclick="window.appActions.clearWimHofVideo()" class="hidden px-2.5 py-1.5 rounded-xl bg-ios-red/20 text-ios-red text-xs font-semibold">
+              ✕
+            </button>
+          </div>
+          <input type="file" id="whCustomVideoInput" accept="video/*" class="hidden" onchange="window.appActions.handleWimHofVideoUpload(event)" />
+        </div>
+      </div>
+
+      <!-- Опциональный видеоплеер пользователя -->
+      <div id="whVideoWrapper" class="hidden mb-4 rounded-3xl overflow-hidden border border-ios-border bg-black">
+        <video id="whCustomVideoPlayer" class="w-full aspect-video object-cover" loop muted playsinline></video>
+      </div>
+
+      <!-- Главная интерактивная арена дыхания -->
+      <div class="bg-ios-card border border-ios-border rounded-3xl p-5 text-center mb-4 relative overflow-hidden">
+        <div class="flex items-center justify-between text-xs mb-4">
+          <span id="whPhaseBadge" class="px-3 py-1 rounded-full bg-ios-blue/20 text-ios-blue font-semibold">Готов к старту</span>
+          <span class="text-ios-subtext">Рекорд: <strong id="whPersonalBest" class="text-ios-green">00:00</strong></span>
+        </div>
+
+        <!-- Анимированная сфера дыхания -->
+        <div class="h-52 flex items-center justify-center my-2">
+          <div id="whBreathOrb" class="breath-orb w-32 h-32 rounded-full bg-gradient-to-br from-[#0A84FF] to-[#30D158] flex flex-col items-center justify-center shadow-[0_0_45px_rgba(10,132,255,0.4)]">
+            <span id="whOrbMainText" class="text-2xl font-extrabold text-white tracking-tight">0 / 30</span>
+            <span id="whOrbSubText" class="text-[11px] font-semibold uppercase tracking-wider text-white/90 mt-1">Вдохов</span>
+          </div>
+        </div>
+
+        <p id="whInstructionText" class="text-xs text-ios-subtext min-h-[32px] flex items-center justify-center px-2 mb-4">
+          Нажмите «Начать сессию» для глубокого ритмичного дыхания
+        </p>
+
+        <!-- Основные кнопки управления сессией -->
+        <div id="whControlsIdle">
+          <button type="button" onclick="window.appActions.startWimHofSession()" class="w-full py-3.5 rounded-2xl bg-ios-blue text-white font-semibold text-sm shadow-lg shadow-blue-500/20 active:scale-[0.99] transition">
+            Начать сессию
+          </button>
+        </div>
+
+        <div id="whControlsBreathing" class="hidden space-y-2">
+          <button type="button" onclick="window.appActions.enterWimHofRetention()" class="w-full py-3.5 rounded-2xl bg-ios-orange text-black font-bold text-sm active:scale-[0.99] transition">
+            Перейти к задержке на выдохе
+          </button>
+          <button type="button" onclick="window.appActions.stopWimHofSession()" class="w-full py-2.5 rounded-2xl bg-ios-elevated text-ios-subtext text-xs font-semibold">
+            Остановить
+          </button>
+        </div>
+
+        <div id="whControlsRetention" class="hidden space-y-2">
+          <button type="button" onclick="window.appActions.startWimHofRecovery()" class="w-full py-3.5 rounded-2xl bg-ios-green text-black font-bold text-sm active:scale-[0.99] transition">
+            Сделать вдох (15 сек)
+          </button>
+          <button type="button" onclick="window.appActions.stopWimHofSession()" class="w-full py-2.5 rounded-2xl bg-ios-elevated text-ios-subtext text-xs font-semibold">
+            Завершить без сохранения
+          </button>
+        </div>
+
+        <div id="whControlsRecovery" class="hidden">
+          <button type="button" onclick="window.appActions.finishWimHofRound()" class="w-full py-3.5 rounded-2xl bg-ios-blue text-white font-semibold text-sm">
+            Завершить раунд сейчас
+          </button>
+        </div>
+      </div>
+
+      <!-- Лог раундов -->
+      <div class="bg-ios-card border border-ios-border rounded-3xl p-4">
+        <div class="flex items-center justify-between mb-2.5">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-ios-subtext">История задержек сегодня</h3>
+          <button type="button" onclick="window.appActions.clearWimHofLog()" class="text-[11px] text-ios-subtext hover:text-white">Очистить</button>
+        </div>
+        <div id="whRoundsLog" class="space-y-2 text-xs text-ios-subtext">
+          <p>Пока нет завершённых раундов.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. ВКЛАДКА: АНГЛ B2–C1 ==================== -->
+    <section id="tab-english" class="tab-view hidden">
+      <header class="mb-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-ios-subtext">Контекстный метод</p>
+            <h1 class="text-2xl font-bold tracking-tight mt-0.5">Англ B2–C1</h1>
+          </div>
+          <div class="px-3 py-1.5 rounded-2xl bg-ios-card border border-ios-border text-xs font-bold text-ios-blue">
+            <span id="engLearnedCountBadge">0</span> слов в базе
+          </div>
+        </div>
+
+        <!-- 3 под-вкладки -->
+        <div class="grid grid-cols-3 gap-1 bg-ios-card p-1 rounded-2xl border border-ios-border mt-4">
+          <button type="button" id="engSubBtn-today" onclick="window.appActions.selectEnglishTab('today')" class="py-2 px-2 rounded-xl text-[11px] font-semibold bg-ios-elevated text-white">
+            Сегодня (10 слов)
+          </button>
+          <button type="button" id="engSubBtn-library" onclick="window.appActions.selectEnglishTab('library')" class="py-2 px-2 rounded-xl text-[11px] font-semibold text-ios-subtext">
+            Библиотека
+          </button>
+          <button type="button" id="engSubBtn-quiz" onclick="window.appActions.selectEnglishTab('quiz')" class="py-2 px-2 rounded-xl text-[11px] font-semibold text-ios-subtext">
+            Тест 3 дня
+          </button>
+        </div>
+      </header>
+
+      <!-- Под-вкладка 1: Сегодня (10 слов + таймер 10 минут) -->
+      <div id="engView-today">
+        <!-- Таймер 10-минутной сессии -->
+        <div class="bg-ios-card border border-ios-border rounded-3xl p-3.5 mb-4 flex items-center justify-between">
+          <div>
+            <span class="text-[11px] font-semibold uppercase text-ios-subtext block">Таймер сессии (10 мин)</span>
+            <span id="engSessionTimerText" class="text-xl font-extrabold text-white">10:00</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="engTimerStartBtn" onclick="window.appActions.toggleEnglishTimer()" class="px-3.5 py-2 rounded-xl bg-ios-blue text-xs font-semibold text-white">
+              Старт
+            </button>
+            <button type="button" onclick="window.appActions.resetEnglishTimer()" class="px-3 py-2 rounded-xl bg-ios-elevated text-xs font-semibold text-ios-subtext">
+              Сброс
+            </button>
+          </div>
+        </div>
+
+        <!-- Карточка текущего слова -->
+        <div id="engWordCardContainer" class="bg-ios-card border border-ios-border rounded-3xl p-4 mb-4">
+          <div class="flex items-center justify-between mb-3">
+            <span id="engCardProgress" class="text-xs font-semibold text-ios-subtext">Слово 1 из 10</span>
+            <span id="engCardLevel" class="px-2.5 py-0.5 rounded-full bg-ios-blue/20 text-ios-blue text-[11px] font-bold">C1</span>
+          </div>
+
+          <!-- Контекстное предложение на английском -->
+          <div class="bg-black/60 border border-ios-border rounded-2xl p-4 mb-3">
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-ios-subtext mb-1.5">1. Поймите слово из контекста:</p>
+            <p id="engContextSentence" class="text-base font-medium leading-relaxed text-white"></p>
+          </div>
+
+          <!-- Кнопки озвучки TTS -->
+          <div class="grid grid-cols-2 gap-2 mb-3">
+            <button type="button" onclick="window.appActions.speakEnglishWord(1.0)" class="py-2.5 px-3 rounded-2xl bg-ios-elevated hover:bg-[#38383A] text-xs font-semibold text-white flex items-center justify-center gap-1.5">
+              <span>🔊</span><span>Озвучить 1.0x</span>
+            </button>
+            <button type="button" onclick="window.appActions.speakEnglishWord(0.75)" class="py-2.5 px-3 rounded-2xl bg-ios-elevated hover:bg-[#38383A] text-xs font-semibold text-ios-blue flex items-center justify-center gap-1.5">
+              <span>🐢</span><span>Медленно 0.75x</span>
+            </button>
+          </div>
+
+          <!-- Поле для собственной догадки -->
+          <div class="mb-3">
+            <input type="text" id="engUserGuessInput" placeholder="Ваша догадка о значении (необязательно)..." class="w-full px-3.5 py-2.5 rounded-2xl bg-ios-elevated border border-ios-border text-xs text-white placeholder-ios-subtext focus:outline-none focus:border-ios-blue" />
+          </div>
+
+          <!-- Кнопка раскрытия разбора -->
+          <button type="button" id="engRevealBtn" onclick="window.appActions.revealEnglishCard()" class="w-full py-3 rounded-2xl bg-ios-blue text-white text-xs font-bold">
+            Показать значение и разбор
+          </button>
+
+          <!-- Скрытый блок разбора -->
+          <div id="engRevealedDetails" class="hidden mt-4 pt-4 border-t border-ios-border space-y-3">
+            <div>
+              <span class="text-[11px] font-semibold uppercase text-ios-subtext">Перевод и слово</span>
+              <h3 id="engRevealedTranslation" class="text-lg font-bold text-ios-green mt-0.5"></h3>
+            </div>
+            <div class="bg-ios-elevated/60 rounded-2xl p-3">
+              <span class="text-[11px] font-semibold uppercase text-ios-blue block mb-1">Логика из контекста</span>
+              <p id="engContextLogic" class="text-xs text-white/90 leading-relaxed"></p>
+            </div>
+            <div class="bg-ios-elevated/60 rounded-2xl p-3">
+              <span class="text-[11px] font-semibold uppercase text-ios-orange block mb-1">Ассоциация / корень</span>
+              <p id="engMemoryHook" class="text-xs text-white/90 leading-relaxed"></p>
+            </div>
+            <div>
+              <span class="text-[11px] font-semibold uppercase text-ios-subtext block mb-1">Синонимы B2–C1</span>
+              <div id="engSynonymsList" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pt-2">
+              <button type="button" onclick="window.appActions.skipEnglishWord()" class="py-3 rounded-2xl bg-ios-elevated text-xs font-semibold text-white">
+                Повторить позже
+              </button>
+              <button type="button" onclick="window.appActions.markEnglishWordLearned()" class="py-3 rounded-2xl bg-ios-green text-black text-xs font-bold">
+                Выучено → В библиотеку
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Форма добавления своего слова -->
+        <div class="bg-ios-card border border-ios-border rounded-3xl p-4">
+          <button type="button" onclick="window.appActions.toggleAddWordForm()" class="w-full flex items-center justify-between text-xs font-bold text-ios-blue">
+            <span>+ Добавить своё слово B2–C1</span>
+            <span id="engAddFormArrow">▼</span>
+          </button>
+          <form id="engAddWordForm" onsubmit="window.appActions.addCustomEnglishWord(event)" class="hidden mt-3 space-y-2.5">
+            <input type="text" id="newEngWord" required placeholder="Английское слово (напр. ubiquitous)" class="w-full px-3 py-2.5 rounded-xl bg-ios-elevated border border-ios-border text-xs text-white" />
+            <input type="text" id="newEngTranslation" required placeholder="Перевод на русский" class="w-full px-3 py-2.5 rounded-xl bg-ios-elevated border border-ios-border text-xs text-white" />
+            <input type="text" id="newEngSentence" required placeholder="Предложение с этим словом на английском" class="w-full px-3 py-2.5 rounded-xl bg-ios-elevated border border-ios-border text-xs text-white" />
+            <input type="text" id="newEngHook" placeholder="Ассоциация или подсказка (необязательно)" class="w-full px-3 py-2.5 rounded-xl bg-ios-elevated border border-ios-border text-xs text-white" />
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-ios-blue text-white text-xs font-semibold">
+              Добавить в список
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Под-вкладка 2: Библиотека -->
+      <div id="engView-library" class="hidden">
+        <div class="bg-ios-card border border-ios-border rounded-3xl p-3.5 mb-4 space-y-2.5">
+          <input type="text" id="engLibrarySearch" oninput="window.appActions.renderEnglishLibrary()" placeholder="Поиск по слову или переводу..." class="w-full px-3.5 py-2.5 rounded-2xl bg-ios-elevated border border-ios-border text-xs text-white placeholder-ios-subtext focus:outline-none" />
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" id="engLibFilter-all" onclick="window.appActions.setEnglishLibFilter('all')" class="py-1.5 rounded-xl bg-ios-blue text-white text-xs font-semibold">
+              Все слова
+            </button>
+            <button type="button" id="engLibFilter-3days" onclick="window.appActions.setEnglishLibFilter('3days')" class="py-1.5 rounded-xl bg-ios-elevated text-ios-subtext text-xs font-semibold">
+              За последние 3 дня
+            </button>
+          </div>
+        </div>
+        <div id="engLibraryList" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Под-вкладка 3: Тест за 3 дня -->
+      <div id="engView-quiz" class="hidden">
+        <div id="engQuizContainer" class="bg-ios-card border border-ios-border rounded-3xl p-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. ВКЛАДКА: АНТИ-РУТИНА ==================== -->
+    <section id="tab-antiroutine" class="tab-view hidden">
+      <header class="mb-5">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-ios-subtext">Взлом автопилота</p>
+            <h1 class="text-2xl font-bold tracking-tight mt-0.5">Анти-рутина</h1>
+          </div>
+          <div class="px-3.5 py-1.5 rounded-2xl bg-ios-card border border-ios-border text-xs font-bold text-ios-green">
+            Выполнено ✓ <span id="antiRoutineDoneCount">0</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Карточка Хаоса -->
+      <div class="bg-gradient-to-b from-[#1C1C1E] to-[#141416] border border-[#38383A] rounded-[28px] p-6 shadow-2xl flex flex-col justify-between min-h-[380px]">
+        <div>
+          <div class="flex items-center justify-between mb-5">
+            <span class="px-3 py-1 rounded-full bg-ios-purple/20 text-ios-purple text-xs font-bold tracking-wide">
+              Карточка хаоса
+            </span>
+            <span id="chaosCardNumber" class="text-xs font-semibold text-ios-subtext">#1 / 32</span>
+          </div>
+
+          <h2 id="chaosCardTitle" class="text-xl font-extrabold text-white leading-snug mb-3">
+            Гимн левого кроссовка
+          </h2>
+          <p id="chaosCardDescription" class="text-sm text-white/85 leading-relaxed">
+            Придумай национальный гимн из трёх слов для своего левого кроссовка и с максимально серьёзным лицом пропоёшь его вслух, приложив руку к сердцу.
+          </p>
+        </div>
+
+        <div class="pt-6 space-y-2.5">
+          <button type="button" onclick="window.appActions.completeChaosTask()" class="w-full py-4 rounded-2xl bg-ios-green hover:bg-green-400 active:scale-[0.98] text-black font-extrabold text-sm transition shadow-lg shadow-green-500/20">
+            Выполнено ✓
+          </button>
+          <button type="button" onclick="window.appActions.rerollChaosTask()" class="w-full py-4 rounded-2xl bg-ios-elevated hover:bg-[#38383A] active:scale-[0.98] text-white font-bold text-sm transition flex items-center justify-center gap-2">
+            <span>Реролл 🎲</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. ВКЛАДКА: ПЛАН ДНЯ ==================== -->
+    <section id="tab-plan" class="tab-view hidden">
+      <header class="mb-4">
+        <p class="text-xs font-semibold uppercase tracking-wider text-ios-subtext">Структура и гибкость</p>
+        <h1 class="text-2xl font-bold tracking-tight mt-0.5">План дня</h1>
+      </header>
+
+      <!-- Форма добавления задачи -->
+      <form onsubmit="window.appActions.addPlanTask(event)" class="bg-ios-card border border-ios-border rounded-3xl p-4 mb-5 space-y-3">
+        <input type="text" id="planTaskTitleInput" required placeholder="Новая задача на день..." class="w-full px-3.5 py-3 rounded-2xl bg-ios-elevated border border-ios-border text-sm text-white placeholder-ios-subtext focus:outline-none focus:border-ios-blue" />
+
+        <!-- Выбор периода: Утро / День / Вечер -->
+        <div class="grid grid-cols-3 gap-1.5">
+          <button type="button" id="planPeriodBtn-morning" onclick="window.appActions.selectPlanPeriod('morning')" class="py-2 rounded-xl bg-ios-blue text-white text-xs font-semibold">
+            Утро
+          </button>
+          <button type="button" id="planPeriodBtn-day" onclick="window.appActions.selectPlanPeriod('day')" class="py-2 rounded-xl bg-ios-elevated text-ios-subtext text-xs font-semibold">
+            День
+          </button>
+          <button type="button" id="planPeriodBtn-evening" onclick="window.appActions.selectPlanPeriod('evening')" class="py-2 rounded-xl bg-ios-elevated text-ios-subtext text-xs font-semibold">
+            Вечер
+          </button>
+        </div>
+
+        <!-- Переключатель: На точное время / В свободном доступе -->
+        <div class="flex items-center gap-2">
+          <div class="grid grid-cols-2 gap-1 bg-ios-elevated p-1 rounded-xl flex-1">
+            <button type="button" id="planModeBtn-timed" onclick="window.appActions.selectPlanTimeMode('timed')" class="py-1.5 px-2 rounded-lg bg-[#38383A] text-white text-[11px] font-semibold">
+              На точное время
+            </button>
+            <button type="button" id="planModeBtn-free" onclick="window.appActions.selectPlanTimeMode('free')" class="py-1.5 px-2 rounded-lg text-ios-subtext text-[11px] font-semibold">
+              В свободном доступе
+            </button>
+          </div>
+          <input type="time" id="planTimeInput" value="09:00" class="px-3 py-2 rounded-xl bg-ios-elevated border border-ios-border text-xs font-semibold text-white" />
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-2xl bg-ios-blue text-white text-xs font-bold">
+          + Добавить в план
+        </button>
+      </form>
+
+      <!-- 3 секции: Утро, День, Вечер -->
+      <div class="space-y-4">
+        <div class="bg-ios-card border border-ios-border rounded-3xl p-4">
+          <div class="flex items-center justify-between mb-2.5">
+            <h2 class="text-sm font-bold text-white flex items-center gap-2"><span>🌅</span><span>Утро</span></h2>
+            <span id="planCount-morning" class="text-xs text-ios-subtext">0</span>
+          </div>
+          <div id="planList-morning" class="space-y-2"></div>
+        </div>
+
+        <div class="bg-ios-card border border-ios-border rounded-3xl p-4">
+          <div class="flex items-center justify-between mb-2.5">
+            <h2 class="text-sm font-bold text-white flex items-center gap-2"><span>☀️</span><span>День</span></h2>
+            <span id="planCount-day" class="text-xs text-ios-subtext">0</span>
+          </div>
+          <div id="planList-day" class="space-y-2"></div>
+        </div>
+
+        <div class="bg-ios-card border border-ios-border rounded-3xl p-4">
+          <div class="flex items-center justify-between mb-2.5">
+            <h2 class="text-sm font-bold text-white flex items-center gap-2"><span>🌙</span><span>Вечер</span></h2>
+            <span id="planCount-evening" class="text-xs text-ios-subtext">0</span>
+          </div>
+          <div id="planList-evening" class="space-y-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. ВКЛАДКА: НАПОМИНАЛКИ ==================== -->
+    <section id="tab-reminders" class="tab-view hidden">
+      <header class="mb-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-ios-subtext">Фокус и осознанность</p>
+            <h1 class="text-2xl font-bold tracking-tight mt-0.5">Напоминалки</h1>
+          </div>
+          <button type="button" onclick="window.appActions.testReminderSignal()" class="px-3 py-2 rounded-2xl bg-ios-blue/20 border border-ios-blue/40 text-xs font-bold text-ios-blue active:scale-95 transition">
+            🔊 Проверить сигнал
+          </button>
+        </div>
+
+        <!-- Карточка настройки уведомлений на экран iPhone + голосовая озвучка -->
+        <div class="bg-ios-card border border-ios-border rounded-3xl p-3.5 mt-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold text-white flex items-center gap-1.5">
+                <span>📲 Уведомления на экран iPhone</span>
+              </div>
+              <p id="notifStatusDesc" class="text-[11px] text-ios-subtext mt-0.5">
+                Нажмите «Включить», чтобы пуши приходили на экран блокировки
+              </p>
+            </div>
+            <button type="button" id="enablePushBtn" onclick="window.appActions.requestSystemNotifications()" class="px-3 py-2 rounded-xl bg-ios-blue text-white text-xs font-bold shrink-0">
+              Включить
+            </button>
+          </div>
+
+          <div class="pt-2.5 border-t border-ios-border flex items-center justify-between">
+            <span class="text-xs font-medium text-white">Озвучивать голосом при срабатывании</span>
+            <button type="button" id="remVoiceToggleBtn" onclick="window.appActions.toggleReminderVoice()" class="px-3 py-1 rounded-full bg-ios-green/20 text-ios-green text-xs font-bold">
+              Вкл
+            </button>
+          </div>
+        </div>
+
+        <!-- 2 под-вкладки -->
+        <div class="grid grid-cols-2 gap-1 bg-ios-card p-1 rounded-2xl border border-ios-border mt-4">
+          <button type="button" id="remSubBtn-daily" onclick="window.appActions.selectReminderTab('daily')" class="py-2 px-3 rounded-xl text-xs font-semibold bg-ios-elevated text-white">
+            Ежедневные
+          </button>
+          <button type="button" id="remSubBtn-situational" onclick="window.appActions.selectReminderTab('situational')" class="py-2 px-3 rounded-xl text-xs font-semibold text-ios-subtext">
+            Ситуативные и долгие
+          </button>
+        </div>
+      </header>
+
+      <!-- Под-вкладка 1: Ежедневные -->
+      <div id="remView-daily">
+        <!-- Быстрые пресеты в один тап -->
+        <div class="mb-4">
+          <span class="text-xs font-semibold uppercase tracking-wider text-ios-subtext block mb-2">Быстрые пресеты (в 1 тап)</span>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="window.appActions.addPresetReminder('Ты творец', 'interval', 30, '')" class="px-3 py-2 rounded-2xl bg-ios-card border border-ios-border hover:border-ios-blue text-xs font-medium text-white">
+              Каждые 30 мин · Ты творец
+            </button>
+            <button type="button" onclick="window.appActions.addPresetReminder('Благодари', 'interval', 60, '')" class="px-3 py-2 rounded-2xl bg-ios-card border border-ios-border hover:border-ios-blue text-xs font-medium text-white">
+              Каждый час · Благодари
+            </button>
+            <button type="button" onclick="window.appActions.addPresetReminder('Будь в моменте', 'interval', 45, '')" class="px-3 py-2 rounded-2xl bg-ios-card border border-ios-border hover:border-ios-blue text-xs font-medium text-white">
+              Каждые 45 мин · Будь в моменте
+            </button>
+            <button type="button" onclick="window.appActions.addPresetReminder('Выпить воды', 'interval', 60, '')" class="px-3 py-2 rounded-2xl bg-ios-card border border-ios-border hover:border-ios-blue text-xs font-medium text-white">
+              Каждый час · Выпить воды
+            </button>
+            <button type="button" onclick="window.appActions.addPresetReminder('Покормить собаку', 'time', 0, '16:00')" class="px-3 py-2 rounded-2xl bg-ios-card border border-ios-border hover:border-ios-blue text-xs font-medium text-white">
+              16:00 · Покормить собаку
+            </button>
+            <button type="button" onclick="window.appActions.addPresetReminder('Проверить осанку', 'interval', 120, '')" class="px-3 py-2 rounded-2xl bg-ios-card border border-ios-border hover:border-ios-blue text-xs font-medium text-white">
+              Каждые 2 часа · Проверить осанку
+            </button>
+          </div>
+        </div>
+
+        <!-- Форма добавления ежедневной напоминалки -->
+        <form onsubmit="window.appActions.addDailyReminder(event)" class="bg-ios-card border border-ios-border rounded-3xl p-4 mb-4 space-y-3">
+          <input type="text" id="dailyRemText" required placeholder="Текст напоминания (напр. Глубокий вдох)..." class="w-full px-3.5 py-2.5 rounded-2xl bg-ios-elevated border border-ios-border text-xs text-white placeholder-ios-subtext" />
+
+          <div class="flex items-center gap-2">
+            <div class="grid grid-cols-2 gap-1 bg-ios-elevated p-1 rounded-xl flex-1">
+              <button type="button" id="dailyTypeBtn-time" onclick="window.appActions.selectDailyRemType('time')" class="py-1.5 rounded-lg bg-[#38383A] text-white text-[11px] font-semibold">
+                По времени
+              </button>
+              <button type="button" id="dailyTypeBtn-interval" onclick="window.appActions.selectDailyRemType('interval')" class="py-1.5 rounded-lg text-ios-subtext text-[11px] font-semibold">
+                Каждые N мин
+              </button>
+            </div>
+
+            <input type="time" id="dailyRemTimeInput" value="16:00" class="px-3 py-2 rounded-xl bg-ios-elevated border border-ios-border text-xs font-semibold text-white" />
+
+            <select id="dailyRemIntervalSelect" class="hidden px-3 py-2 rounded-xl bg-ios-elevated border border-ios-border text-xs font-semibold text-white">
+              <option value="15">15 мин</option>
+              <option value="30" selected>30 мин</option>
+              <option value="45">45 мин</option>
+              <option value="60">60 мин</option>
+              <option value="120">120 мин</option>
+            </select>
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-2xl bg-ios-blue text-white text-xs font-bold">
+            + Добавить ежедневное напоминание
+          </button>
+        </form>
+
+        <!-- Активный список ежедневных напоминалок -->
+        <div id="dailyRemindersList" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Под-вкладка 2: Ситуативные и долгие -->
+      <div id="remView-situational" class="hidden">
+        <form onsubmit="window.appActions.addSituationalReminder(event)" class="bg-ios-card border border-ios-border rounded-3xl p-4 mb-4 space-y-3">
+          <input type="text" id="sitRemText" required placeholder="О чём напомнить в будущем?..." class="w-full px-3.5 py-2.5 rounded-2xl bg-ios-elevated border border-ios-border text-xs text-white placeholder-ios-subtext" />
+
+          <!-- Быстрые горизонты -->
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" onclick="window.appActions.setSituationalHorizon(1)" class="py-2 rounded-xl bg-ios-elevated hover:bg-[#38383A] text-xs font-semibold text-white">
+              +1 день
+            </button>
+            <button type="button" onclick="window.appActions.setSituationalHorizon(7)" class="py-2 rounded-xl bg-ios-elevated hover:bg-[#38383A] text-xs font-semibold text-white">
+              +7 дней
+            </button>
+            <button type="button" onclick="window.appActions.setSituationalHorizon(30)" class="py-2 rounded-xl bg-ios-elevated hover:bg-[#38383A] text-xs font-semibold text-white">
+              +30 дней
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs text-ios-subtext">Целевая дата:</span>
+            <input type="date" id="sitRemDateInput" required class="px-3 py-2 rounded-xl bg-ios-elevated border border-ios-border text-xs font-semibold text-white" />
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-2xl bg-ios-blue text-white text-xs font-bold">
+            + Сохранить напоминание
+          </button>
+        </form>
+
+        <div id="situationalRemindersList" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ==================== ФИКСИРОВАННАЯ НИЖНЯЯ НАВИГАЦИЯ (6 ВКЛАДОК) ==================== -->
+  <nav id="bottomNavBar" class="bottom-nav-fixed safe-bottom" aria-label="Основная навигация">
+    <div class="max-w-md mx-auto grid grid-cols-6 gap-0.5 px-1 pt-1.5 pb-1">
+      <button type="button" id="navBtn-routines" onclick="window.appActions.switchTab('routines')" class="nav-item-btn flex flex-col items-center justify-center py-1 rounded-xl text-ios-blue">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 11-20 0 10 10 0 0120 0z"/></svg>
+        <span class="text-[10px] font-semibold leading-tight truncate max-w-full">Рутины</span>
+      </button>
+
+      <button type="button" id="navBtn-wimhof" onclick="window.appActions.switchTab('wimhof')" class="nav-item-btn flex flex-col items-center justify-center py-1 rounded-xl text-ios-subtext">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
+        <span class="text-[10px] font-semibold leading-tight truncate max-w-full">Вим Хоф</span>
+      </button>
+
+      <button type="button" id="navBtn-english" onclick="window.appActions.switchTab('english')" class="nav-item-btn flex flex-col items-center justify-center py-1 rounded-xl text-ios-subtext">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+        <span class="text-[10px] font-semibold leading-tight truncate max-w-full">Англ B2–C1</span>
+      </button>
+
+      <button type="button" id="navBtn-antiroutine" onclick="window.appActions.switchTab('antiroutine')" class="nav-item-btn flex flex-col items-center justify-center py-1 rounded-xl text-ios-subtext">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        <span class="text-[10px] font-semibold leading-tight truncate max-w-full">Анти-рутина</span>
+      </button>
+
+      <button type="button" id="navBtn-plan" onclick="window.appActions.switchTab('plan')" class="nav-item-btn flex flex-col items-center justify-center py-1 rounded-xl text-ios-subtext">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+        <span class="text-[10px] font-semibold leading-tight truncate max-w-full">План дня</span>
+      </button>
+
+      <button type="button" id="navBtn-reminders" onclick="window.appActions.switchTab('reminders')" class="nav-item-btn flex flex-col items-center justify-center py-1 rounded-xl text-ios-subtext">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+        <span class="text-[10px] font-semibold leading-tight truncate max-w-full">Напоминалки</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. ХРАНИЛИЩЕ И УТИЛИТЫ (КЛЮЧИ ПОЛНОСТЬЮ СОХРАНЕНЫ)
+      // =========================================================================
+      const STORAGE_KEYS = {
+        WIMHOF_BEST: 'hub_wimhof_best_sec',
+        WIMHOF_LOG: 'hub_wimhof_log',
+        ENG_LEARNED: 'hub_eng_learned',
+        ENG_CUSTOM: 'hub_eng_custom',
+        CHAOS_DONE: 'hub_chaos_done_count',
+        PLAN_TASKS: 'hub_plan_tasks',
+        REM_DAILY: 'hub_rem_daily',
+        REM_SITUATIONAL: 'hub_rem_situational',
+        REM_VOICE: 'hub_rem_voice_enabled'
+      };
+
+      function loadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function saveJSON(key, val) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+        } catch (e) {}
+      }
+
+      function formatMMSS(totalSeconds) {
+        const s = Math.max(0, Math.floor(totalSeconds));
+        const mins = Math.floor(s / 60);
+        const secs = s % 60;
+        return String(mins).padStart(2, '0') + ':' + String(secs).padStart(2, '0');
+      }
+
+      function todayISO() {
+        const d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+
+      function addDaysISO(days) {
+        const d = new Date();
+        d.setDate(d.getDate() + days);
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+
+      function daysBetweenISO(targetDateStr) {
+        const now = new Date();
+        now.setHours(0, 0, 0, 0);
+        const parts = targetDateStr.split('-');
+        if (parts.length !== 3) return 0;
+        const target = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        return Math.round((target - now) / (1000 * 60 * 60 * 24));
+      }
+
+      let toastTimeout = null;
+      function showToast(title, message, colorClass) {
+        const banner = document.getElementById('iosToastBanner');
+        const titleEl = document.getElementById('toastTitle');
+        const msgEl = document.getElementById('toastMessage');
+        const iconEl = document.getElementById('toastIcon');
+        if (!banner) return;
+        titleEl.textContent = title || 'Уведомление';
+        msgEl.textContent = message || '';
+        iconEl.className = 'w-9 h-9 rounded-xl flex items-center justify-center shrink-0 font-bold text-sm ' + (colorClass || 'bg-ios-blue/20 text-ios-blue');
+        banner.classList.remove('hidden');
+        if (toastTimeout) clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(function () {
+          banner.classList.add('hidden');
+        }, 4500);
+      }
+
+      function hideToast() {
+        const banner = document.getElementById('iosToastBanner');
+        if (banner) banner.classList.add('hidden');
+      }
+
+      // =========================================================================
+      // 2. УСИЛЕННЫЙ ЗВУКОВОЙ ДВИЖОК WEB AUDIO API (КОМПРЕССОР + ОБЕРТОНЫ + VIBRATE)
+      // =========================================================================
+      let sharedAudioCtx = null;
+      let masterGainNode = null;
+      let masterCompressorNode = null;
+
+      function getAudioContext() {
+        try {
+          if (!sharedAudioCtx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+              sharedAudioCtx = new AudioCtx();
+              masterCompressorNode = sharedAudioCtx.createDynamicsCompressor();
+              masterCompressorNode.threshold.setValueAtTime(-18, sharedAudioCtx.currentTime);
+              masterCompressorNode.knee.setValueAtTime(12, sharedAudioCtx.currentTime);
+              masterCompressorNode.ratio.setValueAtTime(10, sharedAudioCtx.currentTime);
+              masterCompressorNode.attack.setValueAtTime(0.003, sharedAudioCtx.currentTime);
+              masterCompressorNode.release.setValueAtTime(0.2, sharedAudioCtx.currentTime);
+
+              masterGainNode = sharedAudioCtx.createGain();
+              masterGainNode.gain.setValueAtTime(0.9, sharedAudioCtx.currentTime);
+
+              masterCompressorNode.connect(masterGainNode);
+              masterGainNode.connect(sharedAudioCtx.destination);
+            }
+          }
+          if (sharedAudioCtx && sharedAudioCtx.state === 'suspended') {
+            sharedAudioCtx.resume().catch(function () {});
+          }
+        } catch (e) {}
+        return sharedAudioCtx;
+      }
+
+      function getMasterOutput() {
+        const ctx = getAudioContext();
+        if (!ctx) return null;
+        return masterCompressorNode || ctx.destination;
+      }
+
+      // Авторазблокировка AudioContext на первом же касании экрана iPhone
+      function unlockAudioOnFirstTouch() {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        try {
+          const buf = ctx.createBuffer(1, 1, 22050);
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          src.connect(ctx.destination);
+          src.start(0);
+        } catch (e) {}
+      }
+      document.addEventListener('touchstart', unlockAudioOnFirstTouch, { passive: true });
+      document.addEventListener('click', unlockAudioOnFirstTouch, { passive: true });
+
+      function triggerHaptic(pattern) {
+        try {
+          if (navigator.vibrate) {
+            navigator.vibrate(pattern || [180, 90, 220]);
+          }
+        } catch (e) {}
+      }
+
+      // Громкий многотональный колокол для окончания упражнения в Рутинах
+      function playRoutineStepBell() {
+        try {
+          const ctx = getAudioContext();
+          const out = getMasterOutput();
+          if (!ctx || !out) return;
+          triggerHaptic([150, 80, 220]);
+
+          const notes = [587.33, 880, 1174.66]; // D5 -> A5 -> D6
+          notes.forEach(function (freq, idx) {
+            const start = ctx.currentTime + idx * 0.14;
+            const oscMain = ctx.createOscillator();
+            const oscHarmonic = ctx.createOscillator();
+            const gain = ctx.createGain();
+
+            oscMain.type = 'triangle';
+            oscMain.frequency.setValueAtTime(freq, start);
+
+            oscHarmonic.type = 'sine';
+            oscHarmonic.frequency.setValueAtTime(freq * 2, start);
+
+            gain.gain.setValueAtTime(0.001, start);
+            gain.gain.exponentialRampToValueAtTime(0.65, start + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0008, start + 0.75);
+
+            oscMain.connect(gain);
+            oscHarmonic.connect(gain);
+            gain.connect(out);
+
+            oscMain.start(start);
+            oscHarmonic.start(start);
+            oscMain.stop(start + 0.8);
+            oscHarmonic.stop(start + 0.8);
+          });
+        } catch (e) {}
+      }
+
+      // Громкий пробивной перезвон в стиле iOS-будильника для Напоминалок
+      function playLoudReminderChime() {
+        try {
+          const ctx = getAudioContext();
+          const out = getMasterOutput();
+          if (!ctx || !out) return;
+          triggerHaptic([220, 100, 220, 100, 300]);
+
+          // 2 серии яркого перезвона с высокими обертонами (хорошо слышно на динамике iPhone)
+          const sequence = [
+            { freq: 987.77, offset: 0.00, dur: 0.35 },  // B5
+            { freq: 1318.51, offset: 0.16, dur: 0.55 }, // E6
+            { freq: 987.77, offset: 0.65, dur: 0.35 },  // B5
+            { freq: 1567.98, offset: 0.81, dur: 0.75 }  // G6
+          ];
+
+          sequence.forEach(function (step) {
+            const start = ctx.currentTime + step.offset;
+            const osc1 = ctx.createOscillator();
+            const osc2 = ctx.createOscillator();
+            const gain = ctx.createGain();
+
+            osc1.type = 'triangle';
+            osc1.frequency.setValueAtTime(step.freq, start);
+
+            osc2.type = 'sine';
+            osc2.frequency.setValueAtTime(step.freq * 1.5, start);
+
+            gain.gain.setValueAtTime(0.001, start);
+            gain.gain.exponentialRampToValueAtTime(0.75, start + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0008, start + step.dur);
+
+            osc1.connect(gain);
+            osc2.connect(gain);
+            gain.connect(out);
+
+            osc1.start(start);
+            osc2.start(start);
+            osc1.stop(start + step.dur + 0.05);
+            osc2.stop(start + step.dur + 0.05);
+          });
+        } catch (e) {}
+      }
+
+      function playChimeSound(freqStart, freqEnd) {
+        try {
+          const ctx = getAudioContext();
+          const out = getMasterOutput();
+          if (!ctx || !out) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freqStart || 587.33, now);
+          if (freqEnd) {
+            osc.frequency.exponentialRampToValueAtTime(freqEnd, now + 0.35);
+          }
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.55, now + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.65);
+          osc.connect(gain);
+          gain.connect(out);
+          osc.start(now);
+          osc.stop(now + 0.7);
+        } catch (e) {}
+      }
+
+      function playWimHofBreathSound(type) {
+        try {
+          const ctx = getAudioContext();
+          const out = getMasterOutput();
+          if (!ctx || !out) return;
+          const now = ctx.currentTime;
+          const duration = 1.45;
+
+          const bufferSize = Math.floor(ctx.sampleRate * duration);
+          const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          let b0 = 0, b1 = 0, b2 = 0;
+          for (let i = 0; i < bufferSize; i++) {
+            const white = Math.random() * 2 - 1;
+            b0 = 0.99765 * b0 + white * 0.099046;
+            b1 = 0.96300 * b1 + white * 0.2965164;
+            b2 = 0.57000 * b2 + white * 1.0526913;
+            data[i] = (b0 + b1 + b2 + white * 0.1848) * 0.28;
+          }
+
+          const noise = ctx.createBufferSource();
+          noise.buffer = buffer;
+
+          const filter = ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.Q.value = 1.3;
+
+          const gain = ctx.createGain();
+          gain.gain.setValueAtTime(0.001, now);
+
+          const osc = ctx.createOscillator();
+          const oscGain = ctx.createGain();
+          osc.type = 'sine';
+
+          if (type === 'inhale') {
+            filter.frequency.setValueAtTime(220, now);
+            filter.frequency.exponentialRampToValueAtTime(720, now + duration);
+            gain.gain.exponentialRampToValueAtTime(0.55, now + duration * 0.75);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+            osc.frequency.setValueAtTime(110, now);
+            osc.frequency.exponentialRampToValueAtTime(185, now + duration);
+            oscGain.gain.setValueAtTime(0.001, now);
+            oscGain.gain.exponentialRampToValueAtTime(0.24, now + duration * 0.7);
+            oscGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          } else {
+            filter.frequency.setValueAtTime(600, now);
+            filter.frequency.exponentialRampToValueAtTime(165, now + duration);
+            gain.gain.exponentialRampToValueAtTime(0.48, now + 0.18);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+            osc.frequency.setValueAtTime(175, now);
+            osc.frequency.exponentialRampToValueAtTime(98, now + duration);
+            oscGain.gain.setValueAtTime(0.001, now);
+            oscGain.gain.exponentialRampToValueAtTime(0.20, now + 0.15);
+            oscGain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          }
+
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(out);
+
+          osc.connect(oscGain);
+          oscGain.connect(out);
+
+          noise.start(now);
+          noise.stop(now + duration);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (e) {}
+      }
+
+      function playHeartbeatPulse() {
+        try {
+          const ctx = getAudioContext();
+          const out = getMasterOutput();
+          if (!ctx || !out) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(75, now);
+          osc.frequency.exponentialRampToValueAtTime(44, now + 0.24);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.exponentialRampToValueAtTime(0.45, now + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.connect(gain);
+          gain.connect(out);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        } catch (e) {}
+      }
+
+      let droneOscNode = null;
+      let droneGainNode = null;
+      function setDrone432(enabled) {
+        try {
+          const ctx = getAudioContext();
+          const out = getMasterOutput();
+          if (!ctx || !out) return;
+          if (enabled) {
+            if (droneOscNode) return;
+            droneOscNode = ctx.createOscillator();
+            droneGainNode = ctx.createGain();
+            droneOscNode.type = 'sine';
+            droneOscNode.frequency.setValueAtTime(108, ctx.currentTime);
+            droneGainNode.gain.setValueAtTime(0.08, ctx.currentTime);
+            droneOscNode.connect(droneGainNode);
+            droneGainNode.connect(out);
+            droneOscNode.start();
+          } else if (droneOscNode) {
+            droneOscNode.stop();
+            droneOscNode.disconnect();
+            droneOscNode = null;
+            droneGainNode = null;
+          }
+        } catch (e) {}
+      }
+
+      function speakText(text, lang, rate) {
+        try {
+          if (!('speechSynthesis' in window)) return;
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = lang || 'ru-RU';
+          utter.rate = rate || 1.0;
+          utter.volume = 1.0;
+          window.speechSynthesis.speak(utter);
+        } catch (e) {}
+      }
+
+      // =========================================================================
+      // 3. СИСТЕМНЫЕ УВЕДОМЛЕНИЯ IPHONE (WEB NOTIFICATIONS + .ICS КАЛЕНДАРЬ iOS)
+      // =========================================================================
+      function updateNotificationPermissionUI() {
+        const descEl = document.getElementById('notifStatusDesc');
+        const btnEl = document.getElementById('enablePushBtn');
+        if (!descEl || !btnEl) return;
+
+        if (!('Notification' in window)) {
+          descEl.textContent = 'На iPhone откройте сайт через «На экран „Домой“» для пушей или добавляйте в Календарь 📅';
+          btnEl.textContent = 'Как включить';
+          btnEl.className = 'px-3 py-2 rounded-xl bg-ios-elevated text-ios-blue text-xs font-bold shrink-0';
+          return;
+        }
+
+        const perm = Notification.permission;
+        if (perm === 'granted') {
+          descEl.textContent = 'Системные пуш-уведомления на экран iPhone включены ✓';
+          btnEl.textContent = 'Включено ✓';
+          btnEl.className = 'px-3 py-2 rounded-xl bg-ios-green/20 text-ios-green text-xs font-bold shrink-0';
+        } else if (perm === 'denied') {
+          descEl.textContent = 'Заблокировано в настройках Safari / iPhone. Разрешите уведомления в Настройках iOS.';
+          btnEl.textContent = 'Заблокировано';
+          btnEl.className = 'px-3 py-2 rounded-xl bg-ios-red/20 text-ios-red text-xs font-bold shrink-0';
+        } else {
+          descEl.textContent = 'Нажмите «Включить», чтобы пуши приходили на экран блокировки';
+          btnEl.textContent = 'Включить';
+          btnEl.className = 'px-3 py-2 rounded-xl bg-ios-blue text-white text-xs font-bold shrink-0';
+        }
+      }
+
+      function sendSystemPushNotification(title, bodyText) {
+        try {
+          if ('Notification' in window && Notification.permission === 'granted') {
+            new Notification(title, {
+              body: bodyText,
+              tag: 'daily-hub-reminder',
+              renotify: true
+            });
+          }
+        } catch (e) {}
+      }
+
+      // Генерация и скачивание файла .ics для нативного будильника Календаря iOS
+      function downloadCalendarICS(title, type, timeStr, intervalMin, targetDateStr) {
+        const now = new Date();
+        const pad = function (n) { return String(n).padStart(2, '0'); };
+        const formatICSDate = function (d) {
+          return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + 'T' + pad(d.getHours()) + pad(d.getMinutes()) + '00';
+        };
+
+        let startDate = new Date();
+        let rruleLine = '';
+
+        if (targetDateStr) {
+          const parts = targetDateStr.split('-');
+          startDate = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]), 10, 0, 0);
+        } else if (type === 'time' && timeStr) {
+          const tParts = timeStr.split(':');
+          startDate.setHours(Number(tParts[0] || 16), Number(tParts[1] || 0), 0, 0);
+          rruleLine = 'RRULE:FREQ=DAILY\r\n';
+        } else {
+          startDate.setMinutes(startDate.getMinutes() + (intervalMin || 30), 0, 0);
+          rruleLine = 'RRULE:FREQ=DAILY\r\n';
+        }
+
+        const endDate = new Date(startDate.getTime() + 10 * 60 * 1000);
+        const dtStart = formatICSDate(startDate);
+        const dtEnd = formatICSDate(endDate);
+        const dtStamp = formatICSDate(now);
+        const uid = 'hub-' + Date.now() + '@dailyhub.local';
+
+        const icsContent = [
+          'BEGIN:VCALENDAR',
+          'VERSION:2.0',
+          'PRODID:-//Daily Hub iOS//RU',
+          'CALSCALE:GREGORIAN',
+          'BEGIN:VEVENT',
+          'UID:' + uid,
+          'DTSTAMP:' + dtStamp,
+          'DTSTART:' + dtStart,
+          'DTEND:' + dtEnd,
+          rruleLine.trim(),
+          'SUMMARY:' + title,
+          'DESCRIPTION:Напоминание из Личного хаба',
+          'BEGIN:VALARM',
+          'TRIGGER:PT0M',
+          'ACTION:DISPLAY',
+          'DESCRIPTION:' + title,
+          'END:VALARM',
+          'END:VEVENT',
+          'END:VCALENDAR'
+        ].filter(Boolean).join('\r\n');
+
+        const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'reminder.ics';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+        showToast('Календарь iOS', 'Нажмите «Добавить» в открывшемся окне календаря', 'bg-ios-green/20 text-ios-green');
+      }
+
+      // =========================================================================
+      // 4. ВКЛАДКА 1: РУТИНЫ («ЛИЦО И ОТЁКИ» + «ОСАНКА»)
+      // =========================================================================
+      function buildSvgAnimation(label, accentColor, animType) {
+        let motionSvg = '';
+        if (animType === 'bounce') {
+          motionSvg = '<circle cx="160" cy="85" r="26" fill="' + accentColor + '" opacity="0.25"><animate attributeName="cy" values="80;92;80" dur="0.9s" repeatCount="indefinite"/></circle>' +
+                      '<circle cx="160" cy="85" r="14" fill="' + accentColor + '"><animate attributeName="cy" values="80;92;80" dur="0.9s" repeatCount="indefinite"/></circle>';
+        } else if (animType === 'stretch') {
+          motionSvg = '<rect x="110" y="75" width="100" height="16" rx="8" fill="' + accentColor + '" opacity="0.35"><animate attributeName="width" values="80;130;80" dur="2.4s" repeatCount="indefinite"/><animate attributeName="x" values="120;95;120" dur="2.4s" repeatCount="indefinite"/></rect>';
+        } else {
+          motionSvg = '<circle cx="160" cy="85" r="22" stroke="' + accentColor + '" stroke-width="4" fill="none"><animate attributeName="r" values="16;32;16" dur="2s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0.3;1" dur="2s" repeatCount="indefinite"/></circle>';
+        }
+        return '<svg viewBox="0 0 320 180" class="w-full h-full bg-[#0D0D0F]">' +
+          '<defs><radialGradient id="g1" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="' + accentColor + '" stop-opacity="0.22"/><stop offset="100%" stop-color="#000000" stop-opacity="0"/></radialGradient></defs>' +
+          '<rect width="320" height="180" fill="url(#g1)"/>' +
+          motionSvg +
+          '<text x="160" y="148" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="13" font-weight="600">' + label + '</text>' +
+          '</svg>';
+      }
+
+      const ROUTINE_DATA = {
+        face: {
+          title: 'Лицо и отёки',
+          subtitle: 'Лимфодренаж и снятие мышечных зажимов',
+          exercises: [
+            {
+              id: 'face-1',
+              title: '1. Мелкие пружинки «китайский дед»',
+              duration: 120,
+              desc: 'Лёгкие быстрые пружинящие движения всем телом с расслабленными плечами и челюстью для запуска лимфотока.',
+              gifUrl: 'https://media.giphy.com/media/l0HlBO7eyXzSZkJri/giphy.gif',
+              svgLabel: 'Мелкие лимфодренажные пружинки',
+              animType: 'bounce',
+              customUrl: null,
+              customType: null
+            },
+            {
+              id: 'face-2',
+              title: '2. Массаж подключичных точек',
+              duration: 120,
+              desc: 'Мягкие круговые нажатия подушечками пальцев в области под ключицами для открытия главных лимфатических протоков.',
+              gifUrl: 'https://media.giphy.com/media/3o7TKMt1VVNkHV2PaE/giphy.gif',
+              svgLabel: 'Мягкий дренаж подключичных зон',
+              animType: 'pulse',
+              customUrl: null,
+              customType: null
+            },
+            {
+              id: 'face-3',
+              title: '3. Разминка ГКС и проглаживание шеи',
+              duration: 60,
+              desc: 'Аккуратное проминание грудино-ключично-сосцевидной мышцы и плавные выжимающие движения сверху вниз по бокам шеи.',
+              gifUrl: 'https://media.giphy.com/media/26BRuo6sLetdllPAQ/giphy.gif',
+              svgLabel: 'Проглаживание боковой поверхности шеи',
+              animType: 'stretch',
+              customUrl: null,
+              customType: null
+            },
+            {
+              id: 'face-4',
+              title: '4. Чин-так лёжа',
+              duration: 60,
+              desc: 'Лёжа на спине мягко задвигайте подбородок назад, вытягивая заднюю поверхность шеи и расслабляя подзатылочные мышцы.',
+              gifUrl: 'https://media.giphy.com/media/3o6Zt481isNVuQI1l6/giphy.gif',
+              svgLabel: 'Чин-так: вытяжение задней линии шеи',
+              animType: 'stretch',
+              customUrl: null,
+              customType: null
+            },
+            {
+              id: 'face-5',
+              title: '5. Разминка области глаз',
+              duration: 60,
+              desc: 'Лёгкий пальцевый душ вокруг орбитальной кости от внутреннего угла к вискам без растяжения кожи.',
+              gifUrl: 'https://media.giphy.com/media/l41lGvinEgARjB2HC/giphy.gif',
+              svgLabel: 'Деликатный дренаж периорбитальной зоны',
+              animType: 'pulse',
+              customUrl: null,
+              customType: null
+            },
+            {
+              id: 'face-6',
+              title: '6. Разминка и растирание ушей',
+              duration: 60,
+              desc: 'Активное растирание ушных раковин, козелка и зоны перед и за ушами до появления приятного тепла.',
+              gifUrl: 'https://media.giphy.com/media/3o7abB06u9bNzA8lu8/giphy.gif',
+              svgLabel: 'Растирание околоушных лимфоузлов',
+              animType: 'bounce',
+              customUrl: null,
+              customType: null
+            },
+            {
+              id: 'face-7',
+              title: '7. Расслабление жевательных мышц',
+              duration: 180,
+              desc: 'Глубокое медленное продавливание жевательных мышц с приоткрытым ртом для снятия спазма и отёчности нижней трети.',
+              gifUrl: 'https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif',
+              svgLabel: 'Глубокий релиз жевательных мышц',
+              animType: 'pulse',
+              customUrl: null,
+              customType: null
+            },
+            {
+              id: 'face-8',
+              title: '8. «Чертежник» по линии челюсти',
+              duration: 120,
+              desc: 'Костяшками пальцев плотно проведите от центра подбородка вдоль угла нижней челюсти к ушам и спустите лимфу вниз по шее.',
+              gifUrl: 'https://media.giphy.com/media/26u4cqiYI30juCOGY/giphy.gif',
+              svgLabel: 'Контурирование линии нижней челюсти',
+              animType: 'stretch',
+              customUrl: null,
+              customType: null
+            }
+          ]
+        },
+        posture: {
+          title: 'Осанка',
+          subtitle: 'Раскрытие грудного отдела, V-силуэт и стабильный кор',
+          exercises: [
+            {
+              id: 'post-1',
+              title: '1. Растяжка грудных мышц в дверном проёме',
+              duration: 60,
+              desc: 'Упритесь предплечьями в косяк двери под углом 90° и мягко подайте корпус вперёд, раскрывая грудную клетку.',
+              gifUrl: 'https://media.giphy.com/media/3o7TKSha51ATTx9KzC/giphy.gif',
+              svgLabel: 'Раскрытие малых и больших грудных мышц',
+              animType: 'stretch',
+              customUrl: null,
+              customType: null
+            },
+            {
+              id: 'post-2',
+              title: '2. Поза щенка (Puppy Pose)',
+              duration: 60,
+              desc: 'Таз над коленями, руки вытянуты далеко вперёд, грудь мягко тянется к полу — глубокое вытяжение широчайших и грудного отдела.',
+              gifUrl: 'https://media.giphy.com/media/l0HlNaQ6gWfllcjDO/giphy.gif',
+              svgLabel: 'Puppy Pose: прогиб грудного отдела',
+              animType: 'stretch',
+              customUrl: null,
+              customType: null
+            },
+            {
+              id: 'post-3',
+              title: '3. Упражнение «Мёртвый жук» (Dead Bug)',
+              duration: 60,
+              desc: 'Поясница плотно прижата к полу. Медленно опускайте противоположные руку и ногу на выдохе, удерживая нейтральный таз.',
+              gifUrl: 'https://media.giphy.com/media/3o6ZtpRoYe9wbyfcBi/giphy.gif',
+              svgLabel: 'Dead Bug: глубокая стабилизация кора',
+              animType: 'bounce',
+              customUrl: null,
+              customType: null
+            },
+            {
+              id: 'post-4',
+              title: '4. Скольжение руками у стены (Wall Angels)',
+              duration: 60,
+              desc: 'Прижмите затылок, лопатки и крестец к стене. Плавно скользите тыльной стороной кистей вверх-вниз, сводя лопатки.',
+              gifUrl: 'https://media.giphy.com/media/l41lFw057lAJQMwg0/giphy.gif',
+              svgLabel: 'Wall Angels: активация низа трапеций',
+              animType: 'stretch',
+              customUrl: null,
+              customType: null
+            },
+            {
+              id: 'post-5',
+              title: '5. Вакуум живота стоя/на четвереньках',
+              duration: 60,
+              desc: 'Полный выдох, подтяните пупок к позвоночнику и вверх под рёбра на 10–15 секунд. Укрепляет поперечную мышцу живота.',
+              gifUrl: 'https://media.giphy.com/media/3o7abKhOpu0NwenH3O/giphy.gif',
+              svgLabel: 'Вакуум: тонус поперечной мышцы',
+              animType: 'pulse',
+              customUrl: null,
+              customType: null
+            },
+            {
+              id: 'post-6',
+              title: '6. Ягодичный мостик с подкруткой таза',
+              duration: 60,
+              desc: 'На выдохе подкрутите таз на себя и поднимите бёдра, сжимая ягодицы без прогиба в пояснице.',
+              gifUrl: 'https://media.giphy.com/media/3o6ZsY8110mu207jvG/giphy.gif',
+              svgLabel: 'Ягодичный мостик: нейтральный таз',
+              animType: 'bounce',
+              customUrl: null,
+              customType: null
+            },
+            {
+              id: 'post-7',
+              title: '7. Разгибание грудного отдела на валике/стуле',
+              duration: 60,
+              desc: 'Руки за головой, мягко разгибайте верх спины над краем стула или валика на выдохе, убирая сутулость.',
+              gifUrl: 'https://media.giphy.com/media/l0MYEqEzwMWFCg8rm/giphy.gif',
+              svgLabel: 'Мобилизация грудного отдела позвоночника',
+              animType: 'stretch',
+              customUrl: null,
+              customType: null
+            },
+            {
+              id: 'post-8',
+              title: '8. Планка с вытяжением макушки',
+              duration: 60,
+              desc: 'Толкайте пол предплечьями, расширьте лопатки, подкрутите таз и тянитесь макушкой вперёд для идеальной оси тела.',
+              gifUrl: 'https://media.giphy.com/media/3o7TKWineS040erhjq/giphy.gif',
+              svgLabel: 'Осевая планка с вытяжением макушки',
+              animType: 'pulse',
+              customUrl: null,
+              customType: null
+            }
+          ]
+        }
+      };
+
+      const routineState = {
+        category: 'face',
+        activeIndex: 0,
+        remainingSeconds: 120,
+        isRunning: false,
+        soundEnabled: true,
+        timerId: null,
+        uploadingIndex: null,
+        wakeLock: null
+      };
+
+      async function requestScreenWakeLock() {
+        try {
+          if ('wakeLock' in navigator) {
+            routineState.wakeLock = await navigator.wakeLock.request('screen');
+          }
+        } catch (e) {}
+      }
+
+      function renderRoutineHome() {
+        const cat = ROUTINE_DATA[routineState.category];
+        document.getElementById('routineCategoryTitle').textContent = cat.title;
+        document.getElementById('routineCategorySubtitle').textContent = cat.subtitle;
+
+        const totalSec = cat.exercises.reduce(function (acc, item) { return acc + item.duration; }, 0);
+        document.getElementById('routineTotalTime').textContent = formatMMSS(totalSec);
+        document.getElementById('routineMediaCount').textContent = cat.exercises.length + ' / ' + cat.exercises.length + ' медиа готово';
+
+        const faceBtn = document.getElementById('subRoutineBtn-face');
+        const postBtn = document.getElementById('subRoutineBtn-posture');
+        if (routineState.category === 'face') {
+          faceBtn.className = 'py-2 px-3 rounded-xl text-xs font-semibold transition-all bg-ios-elevated text-white shadow';
+          postBtn.className = 'py-2 px-3 rounded-xl text-xs font-semibold transition-all text-ios-subtext';
+        } else {
+          postBtn.className = 'py-2 px-3 rounded-xl text-xs font-semibold transition-all bg-ios-elevated text-white shadow';
+          faceBtn.className = 'py-2 px-3 rounded-xl text-xs font-semibold transition-all text-ios-subtext';
+        }
+
+        const listEl = document.getElementById('routineExerciseList');
+        listEl.innerHTML = '';
+
+        cat.exercises.forEach(function (ex, idx) {
+          const card = document.createElement('div');
+          card.className = 'bg-ios-card border border-ios-border rounded-2xl p-3 flex items-center justify-between gap-3';
+
+          const left = document.createElement('div');
+          left.className = 'flex items-center gap-3 min-w-0 flex-1 cursor-pointer';
+          left.onclick = function () {
+            routineState.uploadingIndex = idx;
+            document.getElementById('routineFileInput').click();
+          };
+
+          const badge = document.createElement('div');
+          badge.className = 'w-9 h-9 rounded-xl bg-ios-elevated text-xs font-bold text-ios-blue flex items-center justify-center shrink-0';
+          badge.textContent = formatMMSS(ex.duration);
+
+          const info = document.createElement('div');
+          info.className = 'min-w-0 flex-1';
+          const titleEl = document.createElement('div');
+          titleEl.className = 'text-xs font-semibold text-white truncate';
+          titleEl.textContent = ex.title;
+
+          const subEl = document.createElement('div');
+          subEl.className = 'text-[11px] mt-0.5 ' + (ex.customUrl ? 'text-ios-green font-medium' : 'text-ios-subtext');
+          subEl.textContent = ex.customUrl ? '✓ Загружено своё медиа' : 'Встроенный GIF · Нажмите для замены';
+
+          info.appendChild(titleEl);
+          info.appendChild(subEl);
+          left.appendChild(badge);
+          left.appendChild(info);
+
+          card.appendChild(left);
+
+          if (ex.customUrl) {
+            const resetBtn = document.createElement('button');
+            resetBtn.type = 'button';
+            resetBtn.className = 'px-2.5 py-1.5 rounded-xl bg-ios-elevated text-[11px] font-semibold text-ios-orange shrink-0';
+            resetBtn.textContent = 'Сброс';
+            resetBtn.onclick = function (e) {
+              e.stopPropagation();
+              ex.customUrl = null;
+              ex.customType = null;
+              renderRoutineHome();
+              showToast('Сброшено', 'Возвращена встроенная демонстрация');
+            };
+            card.appendChild(resetBtn);
+          }
+
+          listEl.appendChild(card);
+        });
+      }
+
+      function renderWorkoutMedia(ex) {
+        const container = document.getElementById('workoutMediaContainer');
+        container.innerHTML = '';
+
+        if (ex.customUrl) {
+          if (ex.customType && ex.customType.startsWith('video/')) {
+            const vid = document.createElement('video');
+            vid.src = ex.customUrl;
+            vid.autoplay = true;
+            vid.loop = true;
+            vid.muted = true;
+            vid.playsInline = true;
+            vid.className = 'w-full h-full object-contain bg-black';
+            container.appendChild(vid);
+            return;
+          } else {
+            const imgCustom = document.createElement('img');
+            imgCustom.src = ex.customUrl;
+            imgCustom.alt = ex.title;
+            imgCustom.className = 'w-full h-full object-contain bg-black';
+            container.appendChild(imgCustom);
+            return;
+          }
+        }
+
+        const img = document.createElement('img');
+        img.src = ex.gifUrl;
+        img.alt = ex.title;
+        img.className = 'w-full h-full object-cover';
+        img.onerror = function () {
+          container.innerHTML = buildSvgAnimation(ex.svgLabel, routineState.category === 'face' ? '#0A84FF' : '#30D158', ex.animType);
+        };
+        container.appendChild(img);
+      }
+
+      function renderWorkoutStep() {
+        const cat = ROUTINE_DATA[routineState.category];
+        const totalSteps = cat.exercises.length;
+        const ex = cat.exercises[routineState.activeIndex];
+
+        document.getElementById('workoutStepIndicator').textContent = 'Шаг ' + (routineState.activeIndex + 1) + ' из ' + totalSteps;
+        document.getElementById('workoutExTitle').textContent = ex.title;
+        document.getElementById('workoutExDesc').textContent = ex.desc;
+
+        const nextEx = cat.exercises[routineState.activeIndex + 1];
+        document.getElementById('workoutNextPreview').textContent = nextEx ? nextEx.title : 'Финиш тренировки';
+
+        const segContainer = document.getElementById('workoutSegments');
+        segContainer.innerHTML = '';
+        for (let i = 0; i < totalSteps; i++) {
+          const seg = document.createElement('div');
+          let bgClass = 'bg-ios-elevated';
+          if (i < routineState.activeIndex) bgClass = 'bg-ios-green';
+          else if (i === routineState.activeIndex) bgClass = 'bg-ios-blue';
+          seg.className = 'h-1.5 rounded-full transition-all ' + bgClass;
+          segContainer.appendChild(seg);
+        }
+
+        renderWorkoutMedia(ex);
+        updateWorkoutTimerUI();
+      }
+
+      function updateWorkoutTimerUI() {
+        const cat = ROUTINE_DATA[routineState.category];
+        const ex = cat.exercises[routineState.activeIndex];
+        document.getElementById('workoutTimerText').textContent = formatMMSS(routineState.remainingSeconds);
+
+        const circumference = 213.6;
+        const ratio = ex.duration > 0 ? (routineState.remainingSeconds / ex.duration) : 0;
+        const offset = circumference * (1 - ratio);
+        const ring = document.getElementById('workoutTimerRing');
+        if (ring) {
+          ring.style.strokeDashoffset = String(offset);
+        }
+        document.getElementById('workoutPauseBtn').textContent = routineState.isRunning ? 'Пауза' : 'Продолжить';
+      }
+
+      function startWorkoutInterval() {
+        if (routineState.timerId) clearInterval(routineState.timerId);
+        routineState.isRunning = true;
+        updateWorkoutTimerUI();
+        routineState.timerId = setInterval(function () {
+          if (!routineState.isRunning) return;
+          routineState.remainingSeconds -= 1;
+
+          // Обратный тик на последние 3 секунды упражнения
+          if (routineState.remainingSeconds > 0 && routineState.remainingSeconds <= 3 && routineState.soundEnabled) {
+            playChimeSound(660, 660);
+          }
+
+          if (routineState.remainingSeconds <= 0) {
+            if (routineState.soundEnabled) playRoutineStepBell();
+            const cat = ROUTINE_DATA[routineState.category];
+            if (routineState.activeIndex + 1 < cat.exercises.length) {
+              routineState.activeIndex += 1;
+              routineState.remainingSeconds = cat.exercises[routineState.activeIndex].duration;
+              renderWorkoutStep();
+            } else {
+              completeRoutineWorkout();
+            }
+          } else {
+            updateWorkoutTimerUI();
+          }
+        }, 1000);
+      }
+
+      function completeRoutineWorkout() {
+        if (routineState.timerId) clearInterval(routineState.timerId);
+        routineState.isRunning = false;
+        if (routineState.soundEnabled) playLoudReminderChime();
+        const cat = ROUTINE_DATA[routineState.category];
+        sendSystemPushNotification('Рутина завершена!', 'Комплекс «' + cat.title + '» успешно выполнен.');
+        document.getElementById('routineCompleteSummary').textContent = 'Комплекс «' + cat.title + '» (8 упражнений) успешно выполнен!';
+        document.getElementById('routineHomeView').classList.add('hidden');
+        document.getElementById('routineWorkoutView').classList.add('hidden');
+        document.getElementById('routineCompleteView').classList.remove('hidden');
+      }
+
+      // =========================================================================
+      // 5. ВКЛАДКА 2: МЕТОД ВИМА ХОФА
+      // =========================================================================
+      const WIMHOF_ROUNDS = [30, 35, 40];
+      const wimHofState = {
+        roundIdx: 0,
+        phase: 'idle',
+        breathCount: 0,
+        breathDirection: 'inhale',
+        retentionSec: 0,
+        recoverySec: 15,
+        voiceEnabled: true,
+        droneEnabled: false,
+        intervalId: null,
+        bestSec: loadJSON(STORAGE_KEYS.WIMHOF_BEST, 0),
+        log: loadJSON(STORAGE_KEYS.WIMHOF_LOG, [])
+      };
+
+      function renderWimHofUI() {
+        WIMHOF_ROUNDS.forEach(function (cnt, idx) {
+          const btn = document.getElementById('whRoundBtn-' + idx);
+          if (btn) {
+            btn.className = idx === wimHofState.roundIdx
+              ? 'py-2 px-2 rounded-xl text-[11px] font-semibold bg-ios-elevated text-white'
+              : 'py-2 px-2 rounded-xl text-[11px] font-semibold text-ios-subtext';
+          }
+        });
+
+        document.getElementById('whPersonalBest').textContent = formatMMSS(wimHofState.bestSec);
+
+        const voiceBtn = document.getElementById('whVoiceToggle');
+        voiceBtn.textContent = wimHofState.voiceEnabled ? 'Вкл' : 'Выкл';
+        voiceBtn.className = wimHofState.voiceEnabled
+          ? 'px-3 py-1 rounded-full bg-ios-green/20 text-ios-green text-xs font-bold'
+          : 'px-3 py-1 rounded-full bg-ios-elevated text-ios-subtext text-xs font-bold';
+
+        const droneBtn = document.getElementById('whDroneToggle');
+        droneBtn.textContent = wimHofState.droneEnabled ? 'Вкл' : 'Выкл';
+        droneBtn.className = wimHofState.droneEnabled
+          ? 'px-3 py-1 rounded-full bg-ios-blue/20 text-ios-blue text-xs font-bold'
+          : 'px-3 py-1 rounded-full bg-ios-elevated text-ios-subtext text-xs font-bold';
+
+        document.getElementById('whControlsIdle').classList.toggle('hidden', wimHofState.phase !== 'idle');
+        document.getElementById('whControlsBreathing').classList.toggle('hidden', wimHofState.phase !== 'breathing');
+        document.getElementById('whControlsRetention').classList.toggle('hidden', wimHofState.phase !== 'retention');
+        document.getElementById('whControlsRecovery').classList.toggle('hidden', wimHofState.phase !== 'recovery');
+
+        const orb = document.getElementById('whBreathOrb');
+        const targetBreaths = WIMHOF_ROUNDS[wimHofState.roundIdx];
+
+        if (wimHofState.phase === 'idle') {
+          document.getElementById('whPhaseBadge').textContent = 'Готов к старту';
+          document.getElementById('whOrbMainText').textContent = '0 / ' + targetBreaths;
+          document.getElementById('whOrbSubText').textContent = 'Вдохов';
+          document.getElementById('whInstructionText').textContent = 'Нажмите «Начать сессию» для глубокого ритмичного дыхания';
+          orb.style.transform = 'scale(1)';
+        }
+
+        const logEl = document.getElementById('whRoundsLog');
+        if (!wimHofState.log || wimHofState.log.length === 0) {
+          logEl.innerHTML = '<p>Пока нет завершённых раундов.</p>';
+        } else {
+          logEl.innerHTML = '';
+          wimHofState.log.forEach(function (entry) {
+            const row = document.createElement('div');
+            row.className = 'flex items-center justify-between py-1.5 px-2.5 rounded-xl bg-ios-elevated/60';
+            row.innerHTML = '<span class="text-white font-medium">Раунд ' + entry.round + ' (' + entry.breaths + ' вд.)</span><span class="text-ios-green font-bold">' + formatMMSS(entry.seconds) + '</span>';
+            logEl.appendChild(row);
+          });
+        }
+      }
+
+      function clearWimHofTimer() {
+        if (wimHofState.intervalId) {
+          clearInterval(wimHofState.intervalId);
+          wimHofState.intervalId = null;
+        }
+      }
+
+      function startWimHofBreathingPhase() {
+        clearWimHofTimer();
+        getAudioContext();
+        if (wimHofState.droneEnabled) setDrone432(true);
+
+        const targetBreaths = WIMHOF_ROUNDS[wimHofState.roundIdx];
+        wimHofState.phase = 'breathing';
+        wimHofState.breathCount = 1;
+        wimHofState.breathDirection = 'inhale';
+        renderWimHofUI();
+
+        document.getElementById('whPhaseBadge').textContent = 'Ритмичное дыхание';
+        document.getElementById('whInstructionText').textContent = 'Глубокий вдох через нос или рот... и расслабленный выдох';
+        if (wimHofState.voiceEnabled) {
+          speakText('Глубокий вдох... выдох', 'ru-RU', 1.0);
+        }
+
+        function runBreathStep() {
+          const orb = document.getElementById('whBreathOrb');
+          if (wimHofState.breathDirection === 'inhale') {
+            document.getElementById('whOrbMainText').textContent = wimHofState.breathCount + ' / ' + targetBreaths;
+            document.getElementById('whOrbSubText').textContent = 'ВДОХ';
+            orb.style.transform = 'scale(1.36)';
+            playWimHofBreathSound('inhale');
+            wimHofState.breathDirection = 'exhale';
+          } else {
+            document.getElementById('whOrbSubText').textContent = 'ВЫДОХ';
+            orb.style.transform = 'scale(0.86)';
+            playWimHofBreathSound('exhale');
+
+            if (wimHofState.breathCount >= targetBreaths) {
+              clearWimHofTimer();
+              setTimeout(function () {
+                if (wimHofState.phase === 'breathing') {
+                  enterWimHofRetentionPhase();
+                }
+              }, 1550);
+              return;
+            }
+            wimHofState.breathCount += 1;
+            wimHofState.breathDirection = 'inhale';
+          }
+        }
+
+        runBreathStep();
+        wimHofState.intervalId = setInterval(runBreathStep, 1600);
+      }
+
+      function enterWimHofRetentionPhase() {
+        clearWimHofTimer();
+        wimHofState.phase = 'retention';
+        wimHofState.retentionSec = 0;
+        renderWimHofUI();
+
+        const orb = document.getElementById('whBreathOrb');
+        orb.style.transform = 'scale(0.92)';
+        document.getElementById('whPhaseBadge').textContent = 'Задержка на выдохе';
+        document.getElementById('whOrbMainText').textContent = '00:00';
+        document.getElementById('whOrbSubText').textContent = 'ЗАДЕРЖКА';
+        document.getElementById('whInstructionText').textContent = 'Полный спокойный выдох — задержите дыхание без напряжения';
+
+        if (wimHofState.voiceEnabled) {
+          speakText('Последний вдох и полный выдох — задержите дыхание', 'ru-RU', 1.0);
+        }
+
+        wimHofState.intervalId = setInterval(function () {
+          wimHofState.retentionSec += 1;
+          document.getElementById('whOrbMainText').textContent = formatMMSS(wimHofState.retentionSec);
+
+          if (wimHofState.retentionSec % 2 === 0) {
+            playHeartbeatPulse();
+          }
+
+          if (wimHofState.voiceEnabled) {
+            if (wimHofState.retentionSec === 30) speakText('30 секунд', 'ru-RU', 1.05);
+            else if (wimHofState.retentionSec === 60) speakText('1 минута', 'ru-RU', 1.05);
+            else if (wimHofState.retentionSec === 90) speakText('1 минута 30 секунд', 'ru-RU', 1.05);
+            else if (wimHofState.retentionSec === 120) speakText('2 минуты', 'ru-RU', 1.05);
+          }
+        }, 1000);
+      }
+
+      function startWimHofRecoveryPhase() {
+        clearWimHofTimer();
+        const heldSeconds = wimHofState.retentionSec;
+
+        if (heldSeconds > wimHofState.bestSec) {
+          wimHofState.bestSec = heldSeconds;
+          saveJSON(STORAGE_KEYS.WIMHOF_BEST, heldSeconds);
+        }
+        wimHofState.log.unshift({
+          round: wimHofState.roundIdx + 1,
+          breaths: WIMHOF_ROUNDS[wimHofState.roundIdx],
+          seconds: heldSeconds
+        });
+        saveJSON(STORAGE_KEYS.WIMHOF_LOG, wimHofState.log);
+
+        wimHofState.phase = 'recovery';
+        wimHofState.recoverySec = 15;
+        renderWimHofUI();
+
+        const orb = document.getElementById('whBreathOrb');
+        orb.style.transform = 'scale(1.38)';
+        playWimHofBreathSound('inhale');
+
+        document.getElementById('whPhaseBadge').textContent = 'Восстановительный вдох';
+        document.getElementById('whOrbMainText').textContent = '15';
+        document.getElementById('whOrbSubText').textContent = 'СЕКУНД';
+        document.getElementById('whInstructionText').textContent = 'Сделайте глубокий вдох и удерживайте воздух 15 секунд';
+
+        if (wimHofState.voiceEnabled) {
+          speakText('Глубокий вдох и задержка на 15 секунд', 'ru-RU', 1.0);
+        }
+
+        wimHofState.intervalId = setInterval(function () {
+          wimHofState.recoverySec -= 1;
+          document.getElementById('whOrbMainText').textContent = String(Math.max(0, wimHofState.recoverySec));
+          if (wimHofState.recoverySec <= 0) {
+            finishWimHofRoundCleanup();
+          }
+        }, 1000);
+      }
+
+      function finishWimHofRoundCleanup() {
+        clearWimHofTimer();
+        playRoutineStepBell();
+        if (wimHofState.voiceEnabled) {
+          speakText('Выдох. Раунд завершён', 'ru-RU', 1.0);
+        }
+        wimHofState.phase = 'idle';
+        if (wimHofState.roundIdx < 2) {
+          wimHofState.roundIdx += 1;
+        }
+        renderWimHofUI();
+        showToast('Раунд завершён', 'Результат занесён в историю задержек', 'bg-ios-green/20 text-ios-green');
+      }
+
+      // =========================================================================
+      // 6. ВКЛАДКА 3: АНГЛ B2–C1
+      // =========================================================================
+      const DEFAULT_ENGLISH_WORDS = [
+        {
+          id: 'w1',
+          word: 'ubiquitous',
+          level: 'C1',
+          translation: 'повсеместный, встречающийся на каждом шагу',
+          sentence: 'Smartphones have become so ubiquitous that it is rare to see a commuter without one.',
+          contextLogic: 'Слова «rare to see a commuter without one» (редко увидишь пассажира без него) подсказывают, что смартфоны есть буквально везде.',
+          memoryHook: 'Корень ubique (лат. «везде») — как в названии компании Ubisoft.',
+          synonyms: ['omnipresent', 'pervasive', 'universal']
+        },
+        {
+          id: 'w2',
+          word: 'ephemeral',
+          level: 'C1',
+          translation: 'мимолётный, недолговечный',
+          sentence: 'Fame on social media is often ephemeral, fading just days after a viral video disappears.',
+          contextLogic: 'Уточнение «fading just days after» (угасающая всего через несколько дней) прямо раскрывает значение кратковременности.',
+          memoryHook: 'От греч. ephemeros — «живущий один день» (как бабочка-однодневка).',
+          synonyms: ['fleeting', 'transient', 'short-lived']
+        },
+        {
+          id: 'w3',
+          word: 'mitigate',
+          level: 'B2',
+          translation: 'смягчать, уменьшать (риск, ущерб, боль)',
+          sentence: 'Planting trees along the river helps mitigate the risk of severe seasonal flooding.',
+          contextLogic: 'Посадка деревьев вдоль реки помогает снизить риск сильных наводнений.',
+          memoryHook: 'Созвучно русскому «мягкий» (mitis на латыни — «мягкий, кроткий»).',
+          synonyms: ['alleviate', 'diminish', 'ease']
+        },
+        {
+          id: 'w4',
+          word: 'pragmatic',
+          level: 'B2',
+          translation: 'прагматичный, практичный, ориентированный на результат',
+          sentence: 'Instead of chasing idealistic theories, she took a pragmatic approach that solved the budget crisis immediately.',
+          contextLogic: 'Противопоставление «idealistic theories» (идеалистическим теориям) и мгновенное решение кризиса.',
+          memoryHook: 'Прямой интернационализм — «прагматик», человек дела.',
+          synonyms: ['practical', 'realistic', 'matter-of-fact']
+        },
+        {
+          id: 'w5',
+          word: 'scrutinize',
+          level: 'C1',
+          translation: 'тщательно изучать, пристально проверять',
+          sentence: 'Auditors will scrutinize every single receipt before approving the final financial report.',
+          contextLogic: 'Аудиторы перед утверждением отчёта проверяют каждую квитанцию под микроскопом.',
+          memoryHook: 'Scrutiny — пристальный взгляд; представь, как вкручивают (screw) лупу в глаз.',
+          synonyms: ['examine', 'inspect', 'analyze']
+        },
+        {
+          id: 'w6',
+          word: 'resilient',
+          level: 'B2',
+          translation: 'жизнестойкий, быстро восстанавливающийся после трудностей',
+          sentence: 'Children are remarkably resilient and often adapt to a new country much faster than adults.',
+          contextLogic: 'Быстрая адаптация к новой стране показывает психологическую гибкость и стойкость.',
+          memoryHook: 'Re- (назад) + salire (прыгать) — «отпружинивающий обратно» в исходную форму.',
+          synonyms: ['tough', 'adaptable', 'buoyant']
+        },
+        {
+          id: 'w7',
+          word: 'ambiguous',
+          level: 'B2',
+          translation: 'двусмысленный, неоднозначный',
+          sentence: 'His ambiguous reply left us wondering whether he had accepted the offer or politely declined it.',
+          contextLogic: 'Мы так и не поняли, согласился он или вежливо отказался — ответ допускал два толкования.',
+          memoryHook: 'Ambi- («оба», как амбидекстр) — тянущий в обе стороны сразу.',
+          synonyms: ['vague', 'equivocal', 'unclear']
+        },
+        {
+          id: 'w8',
+          word: 'complacent',
+          level: 'C1',
+          translation: 'самодовольный, беспечно успокоившийся на достигнутом',
+          sentence: 'After winning three championships in a row, the team grew complacent and lost to an underdog.',
+          contextLogic: 'После трёх побед подряд команда расслабилась и проиграла аутсайдеру.',
+          memoryHook: 'Не путать с compliant (послушный)! Complacent — «слишком довольный собой» (please).',
+          synonyms: ['smug', 'self-satisfied', 'unconcerned']
+        },
+        {
+          id: 'w9',
+          word: 'vindicate',
+          level: 'C1',
+          translation: 'оправдывать, подтверждать правоту',
+          sentence: 'The newly discovered documents completely vindicated the scientist whose theory had been mocked for decades.',
+          contextLogic: 'Найденные документы подтвердили правоту учёного, над теорией которого смеялись десятилетиями.',
+          memoryHook: 'Вина снята (vindicate) — доказана невиновность и правота.',
+          synonyms: ['exonerate', 'justify', 'absolve']
+        },
+        {
+          id: 'w10',
+          word: 'conducive',
+          level: 'C1',
+          translation: 'способствующий, благоприятный для чего-либо',
+          sentence: 'A quiet room with warm lighting is far more conducive to deep focus than a noisy cafe.',
+          contextLogic: 'Тихая комната с тёплым светом гораздо лучше помогает глубокой концентрации, чем шумное кафе.',
+          memoryHook: 'Conduct (проводить, направлять) — среда, которая «проводит» тебя к нужному результату.',
+          synonyms: ['favorable', 'beneficial', 'helpful']
+        }
+      ];
+
+      const SEEDED_LEARNED = [
+        {
+          id: 'seed-1',
+          word: 'meticulous',
+          level: 'C1',
+          translation: 'дотошный, скрупулёзный, внимательный к мелочам',
+          sentence: 'The watchmaker was meticulous, spending hours aligning gears smaller than a grain of rice.',
+          contextLogic: 'Часовщик часами выравнивал шестерёнки меньше рисового зёрнышка.',
+          memoryHook: 'Метит каждую мелочь (meticulous).',
+          synonyms: ['thorough', 'painstaking', 'precise'],
+          learnedDate: addDaysISO(-1)
+        },
+        {
+          id: 'seed-2',
+          word: 'alleviate',
+          level: 'B2',
+          translation: 'облегчать (боль, симптомы, напряжение)',
+          sentence: 'A warm compress can quickly alleviate muscle tension in the neck.',
+          contextLogic: 'Тёплый компресс быстро снимает мышечное напряжение в шее.',
+          memoryHook: 'Корень levis (лёгкий, как левитация) — сделать легче.',
+          synonyms: ['relieve', 'soothe', 'mitigate'],
+          learnedDate: addDaysISO(-2)
+        }
+      ];
+
+      const englishState = {
+        subTab: 'today',
+        currentIdx: 0,
+        revealed: false,
+        libFilter: 'all',
+        timerSeconds: 600,
+        timerRunning: false,
+        timerId: null,
+        customWords: loadJSON(STORAGE_KEYS.ENG_CUSTOM, []),
+        learnedWords: loadJSON(STORAGE_KEYS.ENG_LEARNED, SEEDED_LEARNED),
+        quizQuestions: [],
+        quizIdx: 0,
+        quizScore: 0,
+        quizAnswered: false
+      };
+
+      function getActivePracticeWords() {
+        const all = DEFAULT_ENGLISH_WORDS.concat(englishState.customWords);
+        const learnedSet = {};
+        englishState.learnedWords.forEach(function (w) { learnedSet[w.word.toLowerCase()] = true; });
+        const unlearned = all.filter(function (w) { return !learnedSet[w.word.toLowerCase()]; });
+        return unlearned.length > 0 ? unlearned : all;
+      }
+
+      function renderEnglishTodayCard() {
+        document.getElementById('engLearnedCountBadge').textContent = String(englishState.learnedWords.length);
+        const words = getActivePracticeWords();
+        if (englishState.currentIdx >= words.length) {
+          englishState.currentIdx = 0;
+        }
+        const item = words[englishState.currentIdx];
+
+        document.getElementById('engCardProgress').textContent = 'Слово ' + (englishState.currentIdx + 1) + ' из ' + Math.min(10, words.length);
+        document.getElementById('engCardLevel').textContent = item.level || 'B2–C1';
+
+        const escapedWord = item.word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const regex = new RegExp('(' + escapedWord + ')', 'gi');
+        const highlightedSentence = item.sentence.replace(regex, '<span class="text-[#0A84FF] font-bold underline decoration-[#0A84FF]/50">$1</span>');
+        document.getElementById('engContextSentence').innerHTML = highlightedSentence;
+
+        document.getElementById('engRevealedTranslation').textContent = item.word + ' — ' + item.translation;
+        document.getElementById('engContextLogic').textContent = item.contextLogic || 'Определите смысл по окружающим словам в предложении.';
+        document.getElementById('engMemoryHook').textContent = item.memoryHook || 'Свяжите звучание слова с образом из предложения.';
+
+        const synContainer = document.getElementById('engSynonymsList');
+        synContainer.innerHTML = '';
+        (item.synonyms || ['context', 'advanced']).forEach(function (syn) {
+          const chip = document.createElement('span');
+          chip.className = 'px-2.5 py-1 rounded-xl bg-ios-elevated text-xs font-medium text-white';
+          chip.textContent = syn;
+          synContainer.appendChild(chip);
+        });
+
+        document.getElementById('engRevealedDetails').classList.toggle('hidden', !englishState.revealed);
+        document.getElementById('engRevealBtn').classList.toggle('hidden', englishState.revealed);
+      }
+
+      function renderEnglishLibrary() {
+        const query = (document.getElementById('engLibrarySearch').value || '').trim().toLowerCase();
+        const listEl = document.getElementById('engLibraryList');
+        listEl.innerHTML = '';
+
+        document.getElementById('engLibFilter-all').className = englishState.libFilter === 'all'
+          ? 'py-1.5 rounded-xl bg-ios-blue text-white text-xs font-semibold'
+          : 'py-1.5 rounded-xl bg-ios-elevated text-ios-subtext text-xs font-semibold';
+        document.getElementById('engLibFilter-3days').className = englishState.libFilter === '3days'
+          ? 'py-1.5 rounded-xl bg-ios-blue text-white text-xs font-semibold'
+          : 'py-1.5 rounded-xl bg-ios-elevated text-ios-subtext text-xs font-semibold';
+
+        const filtered = englishState.learnedWords.filter(function (w) {
+          if (englishState.libFilter === '3days') {
+            const diff = Math.abs(daysBetweenISO(w.learnedDate || todayISO()));
+            if (diff > 3) return false;
+          }
+          if (!query) return true;
+          return w.word.toLowerCase().indexOf(query) !== -1 || w.translation.toLowerCase().indexOf(query) !== -1;
+        });
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = '<div class="bg-ios-card border border-ios-border rounded-2xl p-4 text-center text-xs text-ios-subtext">Слова по выбранному фильтру не найдены.</div>';
+          return;
+        }
+
+        filtered.forEach(function (w, idx) {
+          const card = document.createElement('div');
+          card.className = 'bg-ios-card border border-ios-border rounded-2xl p-3.5';
+
+          const top = document.createElement('div');
+          top.className = 'flex items-center justify-between gap-2 mb-1';
+          top.innerHTML = '<div class="flex items-center gap-2"><span class="text-sm font-bold text-ios-blue">' + w.word + '</span><span class="px-2 py-0.5 rounded-md bg-ios-elevated text-[10px] text-ios-subtext">' + (w.learnedDate || todayISO()) + '</span></div>';
+
+          const actions = document.createElement('div');
+          actions.className = 'flex items-center gap-1.5';
+
+          const audioBtn = document.createElement('button');
+          audioBtn.type = 'button';
+          audioBtn.className = 'px-2.5 py-1 rounded-lg bg-ios-elevated text-xs text-white';
+          audioBtn.textContent = '🔊';
+          audioBtn.onclick = function () { speakText(w.word, 'en-US', 0.95); };
+
+          const returnBtn = document.createElement('button');
+          returnBtn.type = 'button';
+          returnBtn.className = 'px-2.5 py-1 rounded-lg bg-ios-elevated text-[11px] font-semibold text-ios-orange';
+          returnBtn.textContent = 'Повторить';
+          returnBtn.onclick = function () {
+            englishState.learnedWords.splice(idx, 1);
+            saveJSON(STORAGE_KEYS.ENG_LEARNED, englishState.learnedWords);
+            renderEnglishLibrary();
+            renderEnglishTodayCard();
+            showToast('Возвращено в практику', 'Слово «' + w.word + '» снова в списке изучения');
+          };
+
+          actions.appendChild(audioBtn);
+          actions.appendChild(returnBtn);
+          top.appendChild(actions);
+
+          const trans = document.createElement('p');
+          trans.className = 'text-xs font-medium text-white mb-1';
+          trans.textContent = w.translation;
+
+          const sent = document.createElement('p');
+          sent.className = 'text-[11px] text-ios-subtext italic';
+          sent.textContent = w.sentence;
+
+          card.appendChild(top);
+          card.appendChild(trans);
+          card.appendChild(sent);
+          listEl.appendChild(card);
+        });
+      }
+
+      function buildEnglishQuiz() {
+        const recent = englishState.learnedWords.filter(function (w) {
+          return Math.abs(daysBetweenISO(w.learnedDate || todayISO())) <= 3;
+        });
+        const pool = recent.length >= 2 ? recent : englishState.learnedWords.concat(DEFAULT_ENGLISH_WORDS.slice(0, 4));
+        const allTranslations = DEFAULT_ENGLISH_WORDS.concat(englishState.learnedWords).map(function (x) { return x.translation; });
+
+        englishState.quizQuestions = pool.slice(0, 6).map(function (target) {
+          const distractors = [];
+          for (let i = 0; i < allTranslations.length && distractors.length < 3; i++) {
+            const candidate = allTranslations[i];
+            if (candidate !== target.translation && distractors.indexOf(candidate) === -1) {
+              distractors.push(candidate);
+            }
+          }
+          const options = distractors.concat([target.translation]).sort(function () { return Math.random() - 0.5; });
+          return {
+            word: target.word,
+            sentence: target.sentence,
+            correct: target.translation,
+            options: options
+          };
+        });
+        englishState.quizIdx = 0;
+        englishState.quizScore = 0;
+        englishState.quizAnswered = false;
+        renderEnglishQuiz();
+      }
+
+      function renderEnglishQuiz() {
+        const container = document.getElementById('engQuizContainer');
+        if (!englishState.quizQuestions || englishState.quizQuestions.length === 0) {
+          container.innerHTML = '<p class="text-xs text-ios-subtext">Недостаточно слов для теста. Выучите хотя бы пару слов!</p>';
+          return;
+        }
+
+        if (englishState.quizIdx >= englishState.quizQuestions.length) {
+          container.innerHTML = '<div class="text-center py-4">' +
+            '<div class="text-3xl font-extrabold text-ios-green mb-2">' + englishState.quizScore + ' / ' + englishState.quizQuestions.length + '</div>' +
+            '<h3 class="text-base font-bold text-white mb-1">Тест за 3 дня завершён!</h3>' +
+            '<p class="text-xs text-ios-subtext mb-5">Отличное закрепление активного словаря.</p>' +
+            '<button type="button" onclick="window.appActions.restartEnglishQuiz()" class="w-full py-3 rounded-2xl bg-ios-blue text-white text-xs font-bold">Пройти тест заново</button>' +
+            '</div>';
+          return;
+        }
+
+        const q = englishState.quizQuestions[englishState.quizIdx];
+        container.innerHTML = '';
+
+        const header = document.createElement('div');
+        header.className = 'flex items-center justify-between text-xs text-ios-subtext mb-3';
+        header.innerHTML = '<span>Вопрос ' + (englishState.quizIdx + 1) + ' из ' + englishState.quizQuestions.length + '</span><span class="text-ios-green font-bold">Счёт: ' + englishState.quizScore + '</span>';
+        container.appendChild(header);
+
+        const wordBox = document.createElement('div');
+        wordBox.className = 'bg-black/60 border border-ios-border rounded-2xl p-4 mb-3';
+        wordBox.innerHTML = '<div class="text-lg font-extrabold text-ios-blue mb-1">' + q.word + '</div><p class="text-xs text-white/85 leading-relaxed">' + q.sentence + '</p>';
+        container.appendChild(wordBox);
+
+        const optsWrap = document.createElement('div');
+        optsWrap.className = 'space-y-2';
+
+        q.options.forEach(function (optText) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'w-full text-left p-3 rounded-2xl bg-ios-elevated hover:bg-[#38383A] border border-ios-border text-xs font-medium text-white transition';
+          btn.textContent = optText;
+          btn.onclick = function () {
+            if (englishState.quizAnswered) return;
+            englishState.quizAnswered = true;
+            if (optText === q.correct) {
+              englishState.quizScore += 1;
+              btn.className = 'w-full text-left p-3 rounded-2xl bg-ios-green/25 border border-ios-green text-xs font-bold text-ios-green';
+            } else {
+              btn.className = 'w-full text-left p-3 rounded-2xl bg-ios-red/25 border border-ios-red text-xs font-bold text-ios-red';
+            }
+            setTimeout(function () {
+              englishState.quizIdx += 1;
+              englishState.quizAnswered = false;
+              renderEnglishQuiz();
+            }, 900);
+          };
+          optsWrap.appendChild(btn);
+        });
+
+        container.appendChild(optsWrap);
+      }
+
+      // =========================================================================
+      // 7. ВКЛАДКА 4: АНТИ-РУТИНА (32 ЗАДАНИЯ ХАОСА)
+      // =========================================================================
+      const CHAOS_TASKS = [
+        { title: 'Гимн левого кроссовка', desc: 'Придумай национальный гимн из трёх слов для своего левого кроссовка и с максимально серьёзным лицом пропой его вслух, приложив руку к сердцу.' },
+        { title: 'Нуар-детектив 1920-х', desc: 'Следующие 2 минуты мысленно озвучивай каждое своё действие голосом хриплого нуар-детектива, расследующего исчезновение чайной ложки.' },
+        { title: 'Архитектор для облака', desc: 'Возьми лист бумаги или заметки и за 90 секунд нарисуй планировку квартиры, спроектированной специально для кучевого облака.' },
+        { title: 'Инверсия гравитации', desc: 'Пройди по комнате спиной вперёд в замедленной съёмке (slow-motion), представляя, что гравитация уменьшилась в 4 раза.' },
+        { title: 'Теория заговора о голубях', desc: 'Придумай абсурдную конспирологическую теорию о том, почему голуби кивают головой при ходьбе, и 60 секунд убедительно защищай её вслух.' },
+        { title: 'Бит на кухонных предметах', desc: 'Сочини и отстучи 4-тактовый грув-ритм, используя только 3 случайных предмета на расстоянии вытянутой руки (кружку, стол, молнию куртки).' },
+        { title: 'Интервью с холодильником', desc: 'Возьми воображаемый микрофон и проведи 45-секундное интервью со своим холодильником о его самой глубокой экзистенциальной мечте.' },
+        { title: 'Музейный экспонат №404', desc: 'Замри на 40 секунд в самой нелепой скульптурной позе и мысленно составь табличку с описанием этого шедевра современного искусства.' },
+        { title: 'Переводчик с кошачьего/собачьего', desc: 'Посмотри в окно и синхронно переведи на дипломатический язык ООН всё, о чём прямо сейчас переговариваются птицы или прохожие.' },
+        { title: 'Реклама обычной воды за $10 000', desc: 'Продай стакан обычной воды из-под крана как элитный стартап из Кремниевой долины с использованием слов «блокчейн», «квантовый» и «нейросеть».' },
+        { title: 'Алфавит наоборот с приседаниями', desc: 'Назови 7 предметов вокруг себя в строго обратном алфавитном порядке, делая полуприсед на каждом слове.' },
+        { title: 'Тайный агент в собственной комнате', desc: 'Осмотри комнату так, будто ты впервые попал в это убежище, и найди 3 «секретных тайника», о которых раньше не думал.' },
+        { title: 'Портрет невидимой рукой', desc: 'Закрой глаза и за 30 секунд нарисуй в воздухе автопортрет, а затем торжественно подпиши его в правом нижнем углу.' },
+        { title: 'Спортивный комментатор заваривания чая', desc: 'Прокомментируй наливание воды в стакан так эмоционально, будто это финал чемпионата мира на 94-й минуте.' },
+        { title: 'Язык без буквы «О»', desc: 'Произнеси вслух 4 осмысленных предложения о своих планах на вечер, не использовав ни единого слова с буквой «О».' },
+        { title: 'Гравитационный баланс предмета', desc: 'Найди любой несимметричный предмет на столе и установи его в точку неожиданного равновесия на 15 секунд.' },
+        { title: 'Дирижёр невидимого оркестра', desc: 'Включи любую фоновую мелодию (или намурлыкай сам) и 45 секунд яростно дирижируй невидимым симфоническим оркестром из 80 человек.' },
+        { title: 'Пять комплиментов стене', desc: 'Скажи 5 совершенно разных, искренних и поэтичных комплиментов ближайшей стене или дверному косяку.' },
+        { title: 'Секретное рукопожатие с самим собой', desc: 'Изобрети сложное 5-ступенчатое секретное рукопожатие между своей левой и правой рукой и отрепетируй его до идеала.' },
+        { title: 'Симулятор инопланетного биолога', desc: 'Осмотри свою ладонь так, будто ты инопланетный учёный, впервые обнаруживший этот странный пятилучевой организм.' },
+        { title: 'Трейлер фильма о поиске ключей', desc: 'Озвучь эпичный кинотрейлер («В мире, где никто не помнит, куда положил ключи...») низким голосом с паузами.' },
+        { title: 'Хореография одними бровями', desc: 'Встань перед зеркалом и 30 секунд исполняй ритмичный танец исключительно бровями и плечами с каменным лицом.' },
+        { title: 'Переименование мебели', desc: 'Придумай аристократические имена и титулы (например, «Граф Подлокотник III») трём предметам мебели в комнате.' },
+        { title: 'Обратная хронология утра', desc: 'Перескажи вслух всё, что ты делал последние 2 часа, но в строго обратном порядке — от текущей секунды назад.' },
+        { title: 'Космическая стыковка с дверной ручкой', desc: 'Подойди к двери и состыкуй ладонь с ручкой с точностью орбитального модуля МКС, отсчитывая последние 5 метров в сантиметрах.' },
+        { title: 'Стихотворение в стиле хокку о носках', desc: 'Сочини классическое трёхстишие хокку (5-7-5 слогов) о судьбе одинокого носка в стиральной машине.' },
+        { title: 'Немой киноактёр 1915 года', desc: 'Без единого звука покажи пантомимой, что ты случайно проглотил невидимый воздушный шарик и пытаешься удержаться на полу.' },
+        { title: 'Тост за микроволновку', desc: 'Подними кружку с водой или чаем и произнеси торжественный свадебный тост в честь самого надёжного бытового прибора на кухне.' },
+        { title: 'Аудит звуков тишины', desc: 'Закрой глаза на 60 секунд и насчитай минимум 6 отдельных слоёв звука, которые ты обычно полностью игнорируешь.' },
+        { title: 'Супергерой бесполезной силы', desc: 'Придумай себе супергеройское имя и абсолютно бесполезную суперспособность (например, «Человек-Подогрев-Остывшего-Чая-На-Один-Градус»).' },
+        { title: 'Дипломатический поклон стулу', desc: 'Прежде чем сесть или пройти мимо стула, сделай ему безупречный придворный поклон XVIII века.' },
+        { title: 'Прогноз погоды внутри кармана', desc: 'Засунь руку в карман и зачитай официальный метеорологический прогноз температуры, влажности и осадков внутри него.' }
+      ];
+
+      const chaosState = {
+        currentIdx: Math.floor(Math.random() * CHAOS_TASKS.length),
+        doneCount: loadJSON(STORAGE_KEYS.CHAOS_DONE, 0)
+      };
+
+      function renderChaosCard() {
+        const task = CHAOS_TASKS[chaosState.currentIdx];
+        document.getElementById('antiRoutineDoneCount').textContent = String(chaosState.doneCount);
+        document.getElementById('chaosCardNumber').textContent = '#' + (chaosState.currentIdx + 1) + ' / ' + CHAOS_TASKS.length;
+        document.getElementById('chaosCardTitle').textContent = task.title;
+        document.getElementById('chaosCardDescription').textContent = task.desc;
+      }
+
+      // =========================================================================
+      // 8. ВКЛАДКА 5: ПЛАН ДНЯ (УТРО / ДЕНЬ / ВЕЧЕР)
+      // =========================================================================
+      const DEFAULT_PLAN_TASKS = [
+        { id: 'p1', title: 'Рутина: Лицо и отёки', period: 'morning', timed: true, time: '08:00', done: false },
+        { id: 'p2', title: 'Дыхание по Виму Хофу (3 раунда)', period: 'morning', timed: false, time: '', done: false },
+        { id: 'p3', title: '10 минут Англ B2–C1 в контексте', period: 'day', timed: false, time: '', done: false },
+        { id: 'p4', title: 'Рутина: Осанка (8 минут)', period: 'evening', timed: true, time: '20:30', done: false }
+      ];
+
+      const planState = {
+        selectedPeriod: 'morning',
+        timeMode: 'timed',
+        tasks: loadJSON(STORAGE_KEYS.PLAN_TASKS, DEFAULT_PLAN_TASKS)
+      };
+
+      function renderPlanTasks() {
+        ['morning', 'day', 'evening'].forEach(function (period) {
+          const btn = document.getElementById('planPeriodBtn-' + period);
+          btn.className = planState.selectedPeriod === period
+            ? 'py-2 rounded-xl bg-ios-blue text-white text-xs font-semibold'
+            : 'py-2 rounded-xl bg-ios-elevated text-ios-subtext text-xs font-semibold';
+        });
+
+        document.getElementById('planModeBtn-timed').className = planState.timeMode === 'timed'
+          ? 'py-1.5 px-2 rounded-lg bg-[#38383A] text-white text-[11px] font-semibold'
+          : 'py-1.5 px-2 rounded-lg text-ios-subtext text-[11px] font-semibold';
+        document.getElementById('planModeBtn-free').className = planState.timeMode === 'free'
+          ? 'py-1.5 px-2 rounded-lg bg-[#38383A] text-white text-[11px] font-semibold'
+          : 'py-1.5 px-2 rounded-lg text-ios-subtext text-[11px] font-semibold';
+        document.getElementById('planTimeInput').classList.toggle('hidden', planState.timeMode !== 'timed');
+
+        ['morning', 'day', 'evening'].forEach(function (period) {
+          const listEl = document.getElementById('planList-' + period);
+          const countEl = document.getElementById('planCount-' + period);
+          const periodTasks = planState.tasks
+            .filter(function (t) { return t.period === period; })
+            .sort(function (a, b) {
+              if (a.timed && !b.timed) return -1;
+              if (!a.timed && b.timed) return 1;
+              if (a.timed && b.timed) return (a.time || '').localeCompare(b.time || '');
+              return 0;
+            });
+
+          countEl.textContent = String(periodTasks.length);
+          listEl.innerHTML = '';
+
+          if (periodTasks.length === 0) {
+            listEl.innerHTML = '<p class="text-xs text-ios-subtext py-1">Нет задач в этом блоке.</p>';
+            return;
+          }
+
+          periodTasks.forEach(function (task) {
+            const row = document.createElement('div');
+            row.className = 'flex items-center justify-between gap-2.5 p-2.5 rounded-2xl bg-ios-elevated/70 border border-ios-border/60';
+
+            const left = document.createElement('div');
+            left.className = 'flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer';
+            left.onclick = function () {
+              task.done = !task.done;
+              saveJSON(STORAGE_KEYS.PLAN_TASKS, planState.tasks);
+              renderPlanTasks();
+            };
+
+            const check = document.createElement('div');
+            check.className = task.done
+              ? 'w-5 h-5 rounded-full bg-ios-green text-black flex items-center justify-center text-xs font-bold shrink-0'
+              : 'w-5 h-5 rounded-full border-2 border-ios-subtext shrink-0';
+            check.textContent = task.done ? '✓' : '';
+
+            const pill = document.createElement('span');
+            if (task.timed) {
+              pill.className = 'px-2 py-0.5 rounded-lg bg-ios-blue/20 text-ios-blue text-[11px] font-bold shrink-0';
+              pill.textContent = task.time || '09:00';
+            } else {
+              pill.className = 'px-2 py-0.5 rounded-lg bg-ios-green/20 text-ios-green text-[11px] font-bold shrink-0';
+              pill.textContent = 'Свободно';
+            }
+
+            const title = document.createElement('span');
+            title.className = 'text-xs font-medium truncate ' + (task.done ? 'line-through text-ios-subtext' : 'text-white');
+            title.textContent = task.title;
+
+            left.appendChild(check);
+            left.appendChild(pill);
+            left.appendChild(title);
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'px-2 py-1 rounded-lg text-xs text-ios-subtext hover:text-ios-red shrink-0';
+            delBtn.textContent = '✕';
+            delBtn.onclick = function () {
+              planState.tasks = planState.tasks.filter(function (x) { return x.id !== task.id; });
+              saveJSON(STORAGE_KEYS.PLAN_TASKS, planState.tasks);
+              renderPlanTasks();
+            };
+
+            row.appendChild(left);
+            row.appendChild(delBtn);
+            listEl.appendChild(row);
+          });
+        });
+      }
+
+      // =========================================================================
+      // 9. ВКЛАДКА 6: НАПОМИНАЛКИ (ЗВУК + PUSH НА IPHONE + КАЛЕНДАРЬ iOS)
+      // =========================================================================
+      const DEFAULT_DAILY_REMINDERS = [
+        { id: 'dr1', text: 'Ты творец', type: 'interval', intervalMin: 30, time: '', active: true, lastTriggeredMs: Date.now() },
+        { id: 'dr2', text: 'Покормить собаку', type: 'time', intervalMin: 0, time: '16:00', active: true, lastTriggeredDate: '' }
+      ];
+
+      const DEFAULT_SITUATIONAL_REMINDERS = [
+        { id: 'sr1', text: 'Обновить цели на месяц и проверить прогресс привычек', targetDate: addDaysISO(7), done: false }
+      ];
+
+      const reminderState = {
+        subTab: 'daily',
+        dailyType: 'time',
+        voiceEnabled: loadJSON(STORAGE_KEYS.REM_VOICE, true),
+        dailyList: loadJSON(STORAGE_KEYS.REM_DAILY, DEFAULT_DAILY_REMINDERS),
+        situationalList: loadJSON(STORAGE_KEYS.REM_SITUATIONAL, DEFAULT_SITUATIONAL_REMINDERS),
+        activeAlarmText: ''
+      };
+
+      function triggerReminderAlarm(subLabel, text) {
+        reminderState.activeAlarmText = text;
+        playLoudReminderChime();
+        sendSystemPushNotification(subLabel || 'Напоминание', text);
+
+        if (reminderState.voiceEnabled) {
+          setTimeout(function () {
+            speakText('Напоминание: ' + text, 'ru-RU', 1.0);
+          }, 950);
+        }
+
+        const modal = document.getElementById('reminderAlarmModal');
+        document.getElementById('alarmModalSub').textContent = subLabel || 'Напоминание';
+        document.getElementById('alarmModalTitle').textContent = text;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function renderRemindersUI() {
+        updateNotificationPermissionUI();
+
+        const remVoiceBtn = document.getElementById('remVoiceToggleBtn');
+        if (remVoiceBtn) {
+          remVoiceBtn.textContent = reminderState.voiceEnabled ? 'Вкл' : 'Выкл';
+          remVoiceBtn.className = reminderState.voiceEnabled
+            ? 'px-3 py-1 rounded-full bg-ios-green/20 text-ios-green text-xs font-bold'
+            : 'px-3 py-1 rounded-full bg-ios-elevated text-ios-subtext text-xs font-bold';
+        }
+
+        document.getElementById('remSubBtn-daily').className = reminderState.subTab === 'daily'
+          ? 'py-2 px-3 rounded-xl text-xs font-semibold bg-ios-elevated text-white'
+          : 'py-2 px-3 rounded-xl text-xs font-semibold text-ios-subtext';
+        document.getElementById('remSubBtn-situational').className = reminderState.subTab === 'situational'
+          ? 'py-2 px-3 rounded-xl text-xs font-semibold bg-ios-elevated text-white'
+          : 'py-2 px-3 rounded-xl text-xs font-semibold text-ios-subtext';
+
+        document.getElementById('remView-daily').classList.toggle('hidden', reminderState.subTab !== 'daily');
+        document.getElementById('remView-situational').classList.toggle('hidden', reminderState.subTab !== 'situational');
+
+        document.getElementById('dailyTypeBtn-time').className = reminderState.dailyType === 'time'
+          ? 'py-1.5 rounded-lg bg-[#38383A] text-white text-[11px] font-semibold'
+          : 'py-1.5 rounded-lg text-ios-subtext text-[11px] font-semibold';
+        document.getElementById('dailyTypeBtn-interval').className = reminderState.dailyType === 'interval'
+          ? 'py-1.5 rounded-lg bg-[#38383A] text-white text-[11px] font-semibold'
+          : 'py-1.5 rounded-lg text-ios-subtext text-[11px] font-semibold';
+
+        document.getElementById('dailyRemTimeInput').classList.toggle('hidden', reminderState.dailyType !== 'time');
+        document.getElementById('dailyRemIntervalSelect').classList.toggle('hidden', reminderState.dailyType !== 'interval');
+
+        const dailyContainer = document.getElementById('dailyRemindersList');
+        dailyContainer.innerHTML = '';
+        if (reminderState.dailyList.length === 0) {
+          dailyContainer.innerHTML = '<div class="bg-ios-card border border-ios-border rounded-2xl p-4 text-center text-xs text-ios-subtext">Нет активных ежедневных напоминаний.</div>';
+        } else {
+          reminderState.dailyList.forEach(function (item) {
+            const card = document.createElement('div');
+            card.className = 'bg-ios-card border border-ios-border rounded-2xl p-3.5 space-y-2.5';
+
+            const topRow = document.createElement('div');
+            topRow.className = 'flex items-center justify-between gap-3';
+
+            const left = document.createElement('div');
+            left.className = 'min-w-0 flex-1';
+            const badgeText = item.type === 'interval' ? ('Каждые ' + item.intervalMin + ' мин') : ('Ежедневно в ' + item.time);
+            left.innerHTML = '<div class="text-[11px] font-bold text-ios-blue mb-0.5">' + badgeText + '</div><div class="text-sm font-semibold text-white truncate">' + item.text + '</div>';
+
+            const right = document.createElement('div');
+            right.className = 'flex items-center gap-2 shrink-0';
+
+            const toggleBtn = document.createElement('button');
+            toggleBtn.type = 'button';
+            toggleBtn.className = item.active
+              ? 'px-3 py-1.5 rounded-full bg-ios-green/20 text-ios-green text-xs font-bold'
+              : 'px-3 py-1.5 rounded-full bg-ios-elevated text-ios-subtext text-xs font-bold';
+            toggleBtn.textContent = item.active ? 'Вкл' : 'Выкл';
+            toggleBtn.onclick = function () {
+              item.active = !item.active;
+              if (item.active) item.lastTriggeredMs = Date.now();
+              saveJSON(STORAGE_KEYS.REM_DAILY, reminderState.dailyList);
+              renderRemindersUI();
+            };
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'px-2.5 py-1.5 rounded-xl bg-ios-elevated text-xs text-ios-subtext hover:text-ios-red';
+            delBtn.textContent = '✕';
+            delBtn.onclick = function () {
+              reminderState.dailyList = reminderState.dailyList.filter(function (x) { return x.id !== item.id; });
+              saveJSON(STORAGE_KEYS.REM_DAILY, reminderState.dailyList);
+              renderRemindersUI();
+            };
+
+            right.appendChild(toggleBtn);
+            right.appendChild(delBtn);
+            topRow.appendChild(left);
+            topRow.appendChild(right);
+
+            // Кнопка добавления в системный Календарь iOS (.ics) для фонового звонка даже при закрытом приложении
+            const calBtn = document.createElement('button');
+            calBtn.type = 'button';
+            calBtn.className = 'w-full py-2 px-3 rounded-xl bg-ios-elevated/90 hover:bg-[#38383A] text-[11px] font-semibold text-ios-blue flex items-center justify-center gap-1.5';
+            calBtn.innerHTML = '<span>📅</span><span>Добавить в Календарь iOS (звонок даже при закрытом экране)</span>';
+            calBtn.onclick = function () {
+              downloadCalendarICS(item.text, item.type, item.time, item.intervalMin, '');
+            };
+
+            card.appendChild(topRow);
+            card.appendChild(calBtn);
+            dailyContainer.appendChild(card);
+          });
+        }
+
+        const sitContainer = document.getElementById('situationalRemindersList');
+        sitContainer.innerHTML = '';
+        if (reminderState.situationalList.length === 0) {
+          sitContainer.innerHTML = '<div class="bg-ios-card border border-ios-border rounded-2xl p-4 text-center text-xs text-ios-subtext">Нет долгосрочных или ситуативных напоминаний.</div>';
+        } else {
+          reminderState.situationalList.forEach(function (item) {
+            const card = document.createElement('div');
+            card.className = 'bg-ios-card border border-ios-border rounded-2xl p-3.5 space-y-2.5';
+
+            const topRow = document.createElement('div');
+            topRow.className = 'flex items-center justify-between gap-3';
+
+            const left = document.createElement('div');
+            left.className = 'flex items-center gap-3 min-w-0 flex-1 cursor-pointer';
+            left.onclick = function () {
+              item.done = !item.done;
+              saveJSON(STORAGE_KEYS.REM_SITUATIONAL, reminderState.situationalList);
+              renderRemindersUI();
+            };
+
+            const check = document.createElement('div');
+            check.className = item.done
+              ? 'w-5 h-5 rounded-full bg-ios-green text-black flex items-center justify-center text-xs font-bold shrink-0'
+              : 'w-5 h-5 rounded-full border-2 border-ios-subtext shrink-0';
+            check.textContent = item.done ? '✓' : '';
+
+            const daysLeft = daysBetweenISO(item.targetDate);
+            let badgeLabel = item.targetDate;
+            if (daysLeft === 0) badgeLabel = 'Сегодня (' + item.targetDate + ')';
+            else if (daysLeft > 0) badgeLabel = 'Через ' + daysLeft + ' дн. (' + item.targetDate + ')';
+            else badgeLabel = 'Просрочено (' + item.targetDate + ')';
+
+            const textWrap = document.createElement('div');
+            textWrap.className = 'min-w-0 flex-1';
+            textWrap.innerHTML = '<div class="text-[11px] font-bold text-ios-orange mb-0.5">' + badgeLabel + '</div><div class="text-xs font-semibold ' + (item.done ? 'line-through text-ios-subtext' : 'text-white') + '">' + item.text + '</div>';
+
+            left.appendChild(check);
+            left.appendChild(textWrap);
+
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'px-2.5 py-1.5 rounded-xl bg-ios-elevated text-xs text-ios-subtext hover:text-ios-red shrink-0';
+            delBtn.textContent = '✕';
+            delBtn.onclick = function () {
+              reminderState.situationalList = reminderState.situationalList.filter(function (x) { return x.id !== item.id; });
+              saveJSON(STORAGE_KEYS.REM_SITUATIONAL, reminderState.situationalList);
+              renderRemindersUI();
+            };
+
+            topRow.appendChild(left);
+            topRow.appendChild(delBtn);
+
+            const calBtn = document.createElement('button');
+            calBtn.type = 'button';
+            calBtn.className = 'w-full py-2 px-3 rounded-xl bg-ios-elevated/90 hover:bg-[#38383A] text-[11px] font-semibold text-ios-orange flex items-center justify-center gap-1.5';
+            calBtn.innerHTML = '<span>📅</span><span>Добавить дату в Календарь iOS</span>';
+            calBtn.onclick = function () {
+              downloadCalendarICS(item.text, 'date', '', 0, item.targetDate);
+            };
+
+            card.appendChild(topRow);
+            card.appendChild(calBtn);
+            sitContainer.appendChild(card);
+          });
+        }
+      }
+
+      // Проверка напоминалок каждые 5 секунд для точного срабатывания
+      function startReminderCheckerLoop() {
+        setInterval(function () {
+          const now = new Date();
+          const nowMs = now.getTime();
+          const hhmm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+          const todayStr = todayISO();
+          let changed = false;
+
+          reminderState.dailyList.forEach(function (rem) {
+            if (!rem.active) return;
+            if (rem.type === 'interval' && rem.intervalMin > 0) {
+              const elapsedMs = nowMs - (rem.lastTriggeredMs || nowMs);
+              if (elapsedMs >= rem.intervalMin * 60 * 1000) {
+                rem.lastTriggeredMs = nowMs;
+                changed = true;
+                triggerReminderAlarm('Каждые ' + rem.intervalMin + ' мин', rem.text);
+              }
+            } else if (rem.type === 'time' && rem.time === hhmm) {
+              if (rem.lastTriggeredDate !== todayStr) {
+                rem.lastTriggeredDate = todayStr;
+                changed = true;
+                triggerReminderAlarm('Пора · ' + rem.time, rem.text);
+              }
+            }
+          });
+
+          if (changed) {
+            saveJSON(STORAGE_KEYS.REM_DAILY, reminderState.dailyList);
+          }
+        }, 5000);
+      }
+
+      // =========================================================================
+      // 10. ГЛОБАЛЬНЫЙ КОНТРОЛЛЕР ДЕЙСТВИЙ (window.appActions)
+      // =========================================================================
+      const ALL_TABS = ['routines', 'wimhof', 'english', 'antiroutine', 'plan', 'reminders'];
+
+      window.appActions = {
+        hideToast: hideToast,
+
+        switchTab: function (tabId) {
+          if (ALL_TABS.indexOf(tabId) === -1) return;
+          ALL_TABS.forEach(function (id) {
+            const section = document.getElementById('tab-' + id);
+            const navBtn = document.getElementById('navBtn-' + id);
+            if (section) {
+              section.classList.toggle('hidden', id !== tabId);
+              section.classList.toggle('block', id === tabId);
+            }
+            if (navBtn) {
+              navBtn.className = id === tabId
+                ? 'nav-item-btn flex flex-col items-center justify-center py-1 rounded-xl text-ios-blue'
+                : 'nav-item-btn flex flex-col items-center justify-center py-1 rounded-xl text-ios-subtext';
+            }
+          });
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        },
+
+        // --- Рутины ---
+        selectRoutineCategory: function (cat) {
+          if (!ROUTINE_DATA[cat]) return;
+          routineState.category = cat;
+          routineState.activeIndex = 0;
+          routineState.remainingSeconds = ROUTINE_DATA[cat].exercises[0].duration;
+          renderRoutineHome();
+        },
+
+        handleRoutineFileUpload: function (event) {
+          const file = event.target.files && event.target.files[0];
+          if (!file || routineState.uploadingIndex === null) return;
+          const url = URL.createObjectURL(file);
+          const cat = ROUTINE_DATA[routineState.category];
+          const ex = cat.exercises[routineState.uploadingIndex];
+          if (ex) {
+            ex.customUrl = url;
+            ex.customType = file.type;
+            renderRoutineHome();
+            showToast('Медиа загружено', 'Файл прикреплён к упражнению', 'bg-ios-green/20 text-ios-green');
+          }
+          event.target.value = '';
+        },
+
+        startRoutine: function () {
+          getAudioContext();
+          requestScreenWakeLock();
+          const cat = ROUTINE_DATA[routineState.category];
+          routineState.activeIndex = 0;
+          routineState.remainingSeconds = cat.exercises[0].duration;
+          document.getElementById('routineHomeView').classList.add('hidden');
+          document.getElementById('routineCompleteView').classList.add('hidden');
+          document.getElementById('routineWorkoutView').classList.remove('hidden');
+          renderWorkoutStep();
+          startWorkoutInterval();
+        },
+
+        exitRoutine: function () {
+          if (routineState.timerId) clearInterval(routineState.timerId);
+          routineState.isRunning = false;
+          document.getElementById('routineWorkoutView').classList.add('hidden');
+          document.getElementById('routineCompleteView').classList.add('hidden');
+          document.getElementById('routineHomeView').classList.remove('hidden');
+          renderRoutineHome();
+        },
+
+        toggleRoutinePause: function () {
+          routineState.isRunning = !routineState.isRunning;
+          updateWorkoutTimerUI();
+        },
+
+        prevRoutineStep: function () {
+          const cat = ROUTINE_DATA[routineState.category];
+          if (routineState.activeIndex > 0) {
+            routineState.activeIndex -= 1;
+          }
+          routineState.remainingSeconds = cat.exercises[routineState.activeIndex].duration;
+          renderWorkoutStep();
+        },
+
+        nextRoutineStep: function () {
+          const cat = ROUTINE_DATA[routineState.category];
+          if (routineState.activeIndex + 1 < cat.exercises.length) {
+            routineState.activeIndex += 1;
+            routineState.remainingSeconds = cat.exercises[routineState.activeIndex].duration;
+            if (routineState.soundEnabled) playRoutineStepBell();
+            renderWorkoutStep();
+          } else {
+            completeRoutineWorkout();
+          }
+        },
+
+        toggleRoutineSound: function () {
+          routineState.soundEnabled = !routineState.soundEnabled;
+          const btn = document.getElementById('workoutSoundToggleBtn');
+          btn.textContent = routineState.soundEnabled ? 'Звук: Вкл' : 'Звук: Выкл';
+          btn.className = routineState.soundEnabled
+            ? 'px-3 py-1.5 rounded-xl bg-ios-elevated text-xs font-semibold text-ios-blue'
+            : 'px-3 py-1.5 rounded-xl bg-ios-elevated text-xs font-semibold text-ios-subtext';
+        },
+
+        // --- Вим Хоф ---
+        selectWimHofRound: function (idx) {
+          if (wimHofState.phase !== 'idle') return;
+          wimHofState.roundIdx = idx;
+          renderWimHofUI();
+        },
+
+        testWimHofAudio: function () {
+          getAudioContext();
+          playWimHofBreathSound('inhale');
+          setTimeout(function () {
+            playWimHofBreathSound('exhale');
+          }, 1500);
+          if (wimHofState.voiceEnabled) {
+            speakText('Тест звука. Глубокий вдох... и спокойный выдох', 'ru-RU', 1.0);
+          }
+          showToast('Тест звука Вима Хофа', 'Воспроизведён усиленный цикл вдоха и выдоха', 'bg-ios-blue/20 text-ios-blue');
+        },
+
+        toggleWimHofOption: function (opt) {
+          if (opt === 'voice') {
+            wimHofState.voiceEnabled = !wimHofState.voiceEnabled;
+          } else if (opt === 'drone') {
+            wimHofState.droneEnabled = !wimHofState.droneEnabled;
+            setDrone432(wimHofState.droneEnabled);
+          }
+          renderWimHofUI();
+        },
+
+        handleWimHofVideoUpload: function (event) {
+          const file = event.target.files && event.target.files[0];
+          if (!file) return;
+          const url = URL.createObjectURL(file);
+          const videoEl = document.getElementById('whCustomVideoPlayer');
+          videoEl.src = url;
+          videoEl.play().catch(function () {});
+          document.getElementById('whVideoWrapper').classList.remove('hidden');
+          document.getElementById('whClearVideoBtn').classList.remove('hidden');
+          showToast('Видео загружено', 'Локальное видео запущено в фоне', 'bg-ios-green/20 text-ios-green');
+        },
+
+        clearWimHofVideo: function () {
+          const videoEl = document.getElementById('whCustomVideoPlayer');
+          videoEl.pause();
+          videoEl.removeAttribute('src');
+          document.getElementById('whVideoWrapper').classList.add('hidden');
+          document.getElementById('whClearVideoBtn').classList.add('hidden');
+        },
+
+        startWimHofSession: startWimHofBreathingPhase,
+        enterWimHofRetention: enterWimHofRetentionPhase,
+        startWimHofRecovery: startWimHofRecoveryPhase,
+        finishWimHofRound: finishWimHofRoundCleanup,
+
+        stopWimHofSession: function () {
+          clearWimHofTimer();
+          setDrone432(false);
+          wimHofState.droneEnabled = false;
+          wimHofState.phase = 'idle';
+          renderWimHofUI();
+        },
+
+        clearWimHofLog: function () {
+          wimHofState.log = [];
+          saveJSON(STORAGE_KEYS.WIMHOF_LOG, []);
+          renderWimHofUI();
+        },
+
+        // --- Англ B2-C1 ---
+        selectEnglishTab: function (sub) {
+          englishState.subTab = sub;
+          ['today', 'library', 'quiz'].forEach(function (id) {
+            document.getElementById('engSubBtn-' + id).className = id === sub
+              ? 'py-2 px-2 rounded-xl text-[11px] font-semibold bg-ios-elevated text-white'
+              : 'py-2 px-2 rounded-xl text-[11px] font-semibold text-ios-subtext';
+            document.getElementById('engView-' + id).classList.toggle('hidden', id !== sub);
+          });
+          if (sub === 'today') renderEnglishTodayCard();
+          else if (sub === 'library') renderEnglishLibrary();
+          else if (sub === 'quiz') buildEnglishQuiz();
+        },
+
+        toggleEnglishTimer: function () {
+          const btn = document.getElementById('engTimerStartBtn');
+          if (englishState.timerRunning) {
+            englishState.timerRunning = false;
+            if (englishState.timerId) clearInterval(englishState.timerId);
+            btn.textContent = 'Старт';
+          } else {
+            englishState.timerRunning = true;
+            btn.textContent = 'Пауза';
+            englishState.timerId = setInterval(function () {
+              if (!englishState.timerRunning) return;
+              englishState.timerSeconds -= 1;
+              if (englishState.timerSeconds <= 0) {
+                englishState.timerSeconds = 0;
+                englishState.timerRunning = false;
+                clearInterval(englishState.timerId);
+                btn.textContent = 'Старт';
+                playLoudReminderChime();
+                sendSystemPushNotification('Английский B2–C1', '10-минутная сессия успешно завершена!');
+                showToast('10 минут прошло!', 'Ежедневная сессия английского выполнена', 'bg-ios-green/20 text-ios-green');
+              }
+              document.getElementById('engSessionTimerText').textContent = formatMMSS(englishState.timerSeconds);
+            }, 1000);
+          }
+        },
+
+        resetEnglishTimer: function () {
+          if (englishState.timerId) clearInterval(englishState.timerId);
+          englishState.timerRunning = false;
+          englishState.timerSeconds = 600;
+          document.getElementById('engTimerStartBtn').textContent = 'Старт';
+          document.getElementById('engSessionTimerText').textContent = '10:00';
+        },
+
+        speakEnglishWord: function (rate) {
+          const words = getActivePracticeWords();
+          const item = words[englishState.currentIdx];
+          if (item) {
+            speakText(item.word + '. ' + item.sentence, 'en-US', rate || 1.0);
+          }
+        },
+
+        revealEnglishCard: function () {
+          englishState.revealed = true;
+          renderEnglishTodayCard();
+        },
+
+        skipEnglishWord: function () {
+          const words = getActivePracticeWords();
+          englishState.currentIdx = (englishState.currentIdx + 1) % words.length;
+          englishState.revealed = false;
+          document.getElementById('engUserGuessInput').value = '';
+          renderEnglishTodayCard();
+        },
+
+        markEnglishWordLearned: function () {
+          const words = getActivePracticeWords();
+          const item = words[englishState.currentIdx];
+          if (item) {
+            const exists = englishState.learnedWords.some(function (w) { return w.word.toLowerCase() === item.word.toLowerCase(); });
+            if (!exists) {
+              englishState.learnedWords.unshift({
+                id: item.id || ('l-' + Date.now()),
+                word: item.word,
+                level: item.level || 'B2–C1',
+                translation: item.translation,
+                sentence: item.sentence,
+                contextLogic: item.contextLogic,
+                memoryHook: item.memoryHook,
+                synonyms: item.synonyms,
+                learnedDate: todayISO()
+              });
+              saveJSON(STORAGE_KEYS.ENG_LEARNED, englishState.learnedWords);
+            }
+          }
+          englishState.revealed = false;
+          document.getElementById('engUserGuessInput').value = '';
+          const nextWords = getActivePracticeWords();
+          englishState.currentIdx = englishState.currentIdx % nextWords.length;
+          renderEnglishTodayCard();
+          showToast('В библиотеке!', 'Слово «' + item.word + '» сохранено', 'bg-ios-green/20 text-ios-green');
+        },
+
+        toggleAddWordForm: function () {
+          const form = document.getElementById('engAddWordForm');
+          const arrow = document.getElementById('engAddFormArrow');
+          const isHidden = form.classList.contains('hidden');
+          form.classList.toggle('hidden', !isHidden);
+          arrow.textContent = isHidden ? '▲' : '▼';
+        },
+
+        addCustomEnglishWord: function (event) {
+          event.preventDefault();
+          const word = document.getElementById('newEngWord').value.trim();
+          const translation = document.getElementById('newEngTranslation').value.trim();
+          const sentence = document.getElementById('newEngSentence').value.trim();
+          const hook = document.getElementById('newEngHook').value.trim();
+          if (!word || !translation || !sentence) return;
+
+          englishState.customWords.unshift({
+            id: 'cust-' + Date.now(),
+            word: word,
+            level: 'B2–C1',
+            translation: translation,
+            sentence: sentence,
+            contextLogic: 'Пользовательский контекст: проанализируйте окружение слова в предложении.',
+            memoryHook: hook || 'Личный пример из практики.',
+            synonyms: ['custom']
+          });
+          saveJSON(STORAGE_KEYS.ENG_CUSTOM, englishState.customWords);
+          event.target.reset();
+          englishState.currentIdx = 0;
+          englishState.revealed = false;
+          renderEnglishTodayCard();
+          showToast('Слово добавлено', '«' + word + '» готово к изучению');
+        },
+
+        setEnglishLibFilter: function (filter) {
+          englishState.libFilter = filter;
+          renderEnglishLibrary();
+        },
+
+        renderEnglishLibrary: renderEnglishLibrary,
+        restartEnglishQuiz: buildEnglishQuiz,
+
+        // --- Анти-рутина ---
+        rerollChaosTask: function () {
+          let next = Math.floor(Math.random() * CHAOS_TASKS.length);
+          if (next === chaosState.currentIdx && CHAOS_TASKS.length > 1) {
+            next = (next + 1) % CHAOS_TASKS.length;
+          }
+          chaosState.currentIdx = next;
+          playChimeSound(440, 660);
+          renderChaosCard();
+        },
+
+        completeChaosTask: function () {
+          chaosState.doneCount += 1;
+          saveJSON(STORAGE_KEYS.CHAOS_DONE, chaosState.doneCount);
+          playRoutineStepBell();
+          showToast('Шаблон разорван! ✓', 'Выполнено заданий анти-рутины: ' + chaosState.doneCount, 'bg-ios-green/20 text-ios-green');
+          window.appActions.rerollChaosTask();
+        },
+
+        // --- План дня ---
+        selectPlanPeriod: function (period) {
+          planState.selectedPeriod = period;
+          renderPlanTasks();
+        },
+
+        selectPlanTimeMode: function (mode) {
+          planState.timeMode = mode;
+          renderPlanTasks();
+        },
+
+        addPlanTask: function (event) {
+          event.preventDefault();
+          const input = document.getElementById('planTaskTitleInput');
+          const title = input.value.trim();
+          if (!title) return;
+          const timeVal = document.getElementById('planTimeInput').value || '09:00';
+
+          planState.tasks.push({
+            id: 'pt-' + Date.now(),
+            title: title,
+            period: planState.selectedPeriod,
+            timed: planState.timeMode === 'timed',
+            time: planState.timeMode === 'timed' ? timeVal : '',
+            done: false
+          });
+          saveJSON(STORAGE_KEYS.PLAN_TASKS, planState.tasks);
+          input.value = '';
+          renderPlanTasks();
+          showToast('Задача добавлена', 'Добавлено в блок «' + (planState.selectedPeriod === 'morning' ? 'Утро' : planState.selectedPeriod === 'day' ? 'День' : 'Вечер') + '»');
+        },
+
+        // --- Напоминалки ---
+        requestSystemNotifications: function () {
+          getAudioContext();
+          if (!('Notification' in window)) {
+            showToast('Добавьте на экран «Домой»', 'На iPhone откройте ссылку в Safari → Поделиться → На экран «Домой»', 'bg-ios-blue/20 text-ios-blue');
+            return;
+          }
+          Notification.requestPermission().then(function (permission) {
+            updateNotificationPermissionUI();
+            if (permission === 'granted') {
+              playLoudReminderChime();
+              sendSystemPushNotification('Уведомления включены!', 'Теперь напоминалки будут приходить на экран вашего телефона.');
+              showToast('Уведомления включены ✓', 'Тестовое уведомление отправлено на телефон', 'bg-ios-green/20 text-ios-green');
+            } else {
+              showToast('Нет разрешения', 'Разрешите уведомления в настройках браузера или iPhone', 'bg-ios-orange/20 text-ios-orange');
+            }
+          }).catch(function () {});
+        },
+
+        toggleReminderVoice: function () {
+          reminderState.voiceEnabled = !reminderState.voiceEnabled;
+          saveJSON(STORAGE_KEYS.REM_VOICE, reminderState.voiceEnabled);
+          renderRemindersUI();
+        },
+
+        testReminderSignal: function () {
+          getAudioContext();
+          triggerReminderAlarm('Тест сигнала и пуша', 'Ты творец — пора сделать глубокий вдох!');
+        },
+
+        dismissAlarmModal: function () {
+          const modal = document.getElementById('reminderAlarmModal');
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+        },
+
+        snoozeAlarmModal: function () {
+          const text = reminderState.activeAlarmText || 'Напоминание';
+          window.appActions.dismissAlarmModal();
+          showToast('Отложено на 5 минут', 'Повторим сигнал через 5 минут', 'bg-ios-blue/20 text-ios-blue');
+          setTimeout(function () {
+            triggerReminderAlarm('Повтор через 5 мин', text);
+          }, 5 * 60 * 1000);
+        },
+
+
+        
+        selectReminderTab: function (sub) {
+          reminderState.subTab = sub;
+          renderRemindersUI();
+        },
+
+        selectDailyRemType: function (type) {
+          reminderState.dailyType = type;
+          renderRemindersUI();
+        },
+
+        addPresetReminder: function (text, type, intervalMin, timeStr) {
+          reminderState.dailyList.unshift({
+            id: 'dr-' + Date.now(),
+            text: text,
+            type: type,
+            intervalMin: intervalMin || 0,
+            time: timeStr || '',
+            active: true,
+            lastTriggeredMs: Date.now(),
+            lastTriggeredDate: ''
+          });
+          saveJSON(STORAGE_KEYS.REM_DAILY, reminderState.dailyList);
+          renderRemindersUI();
+          showToast('Пресет добавлен', text, 'bg-ios-blue/20 text-ios-blue');
+        },
+
+        addDailyReminder: function (event) {
+          event.preventDefault();
+          const textInput = document.getElementById('dailyRemText');
+          const text = textInput.value.trim();
+          if (!text) return;
+
+          const type = reminderState.dailyType;
+          const timeVal = document.getElementById('dailyRemTimeInput').value || '16:00';
+          const intervalVal = Number(document.getElementById('dailyRemIntervalSelect').value || 30);
+
+          reminderState.dailyList.unshift({
+            id: 'dr-' + Date.now(),
+            text: text,
+            type: type,
+            intervalMin: type === 'interval' ? intervalVal : 0,
+            time: type === 'time' ? timeVal : '',
+            active: true,
+            lastTriggeredMs: Date.now(),
+            lastTriggeredDate: ''
+          });
+          saveJSON(STORAGE_KEYS.REM_DAILY, reminderState.dailyList);
+          textInput.value = '';
+          renderRemindersUI();
+          showToast('Напоминание сохранено', text);
+        },
+
+        setSituationalHorizon: function (days) {
+          document.getElementById('sitRemDateInput').value = addDaysISO(days);
+        },
+
+        addSituationalReminder: function (event) {
+          event.preventDefault();
+          const textInput = document.getElementById('sitRemText');
+          const dateInput = document.getElementById('sitRemDateInput');
+          const text = textInput.value.trim();
+          const targetDate = dateInput.value;
+          if (!text || !targetDate) return;
+
+          reminderState.situationalList.unshift({
+            id: 'sr-' + Date.now(),
+            text: text,
+            targetDate: targetDate,
+            done: false
+          });
+          saveJSON(STORAGE_KEYS.REM_SITUATIONAL, reminderState.situationalList);
+          textInput.value = '';
+          renderRemindersUI();
+          showToast('Сохранено на ' + targetDate, text);
+        }
+      };
+
+      // =========================================================================
+      // 11. ИНИЦИАЛИЗАЦИЯ ПРИ ЗАГРУЗКЕ
+      // =========================================================================
+      document.addEventListener('DOMContentLoaded', function () {
+        const sitDateEl = document.getElementById('sitRemDateInput');
+        if (sitDateEl && !sitDateEl.value) {
+          sitDateEl.value = addDaysISO(7);
+        }
+
+        renderRoutineHome();
+        renderWimHofUI();
+        renderEnglishTodayCard();
+        renderChaosCard();
+        renderPlanTasks();
+        renderRemindersUI();
+        startReminderCheckerLoop();
+      });
+    })();
+  </script>
+</body>
 </html>
